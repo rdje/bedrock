@@ -47,8 +47,8 @@ Each gate can also be run alone (`bash scripts/check_<name>.sh`), and several ca
 `MEMORY.md` exists and stays under both caps (50 lines, 7,168 bytes, set in `.doctrine/config`);
 every decision record is listed in `docs/decisions/INDEX.md`; `docs/TASK_TREE.md` and
 `docs/tasks/` exist; every required document is present (`AGENTS.md`, `COMMIT.md`, `README_POLICY.md`,
-`CLAIM_VERIFICATION.md`, `MEMORY_ARCHITECTURE.md`, the doctrine
-files, `LICENSE`, `NOTICE`, the hooks, the workflow, the templates); `AGENTS.md` points at
+`CLAIM_VERIFICATION.md`, `MEMORY_ARCHITECTURE.md`, the
+doctrine files, `LICENSE`, `NOTICE`, the hooks, the workflow, the templates); `AGENTS.md` points at
 `MEMORY_ARCHITECTURE.md` and `README.md`; and any harness adapter file present (the list is in
 `.doctrine/harness_adapters`) points at `AGENTS.md`.
 
@@ -151,12 +151,14 @@ the new path.
 
 ### NEUTRALITY
 
-In bedrock itself only: no spine logic file names a language, a build or docs tool, or a
-harness (`.doctrine/neutrality_terms`), or hardcodes a machine path (`user-home path..` or `mounted-volume...`).
-Every script or `.sh`/`.yml`/`.yaml` file among `spine` manifest paths (and all hooks) is scanned,
-including extensionless scripts under `scripts/`. The verdict depends only on the change snapshot
-and its declared data — never on which directories sit next to the checkout. Reviewed exceptions,
-each with a reason, are in `.doctrine/neutrality_allow`. In a project it reports
+In bedrock itself only: spine logic files — every script listed in `.bedrock/manifest` as `spine`
+(including any top-level file directly under `scripts/`, extensionless or dashed names included), hooks,
+CI workflows and migrations — must not name a language, build or docs tool or harness term listed in
+`.doctrine/neutrality_terms` (terms are data appended by packs), and must not hardcode a user-home or
+mounted-volume absolute path. Reviewed exceptions, each with a reason, live in
+`.doctrine/neutrality_allow` (for example `check_docpaths.sh` itself, which defines the regex that forbids
+those paths in Markdown). Verdict is snapshot-pure: it depends only on the change and its declared data,
+never on which sibling directories sit next to the checkout. In a project it reports
 `OK — not the template itself`.
 
 ### BOOK-COVERAGE

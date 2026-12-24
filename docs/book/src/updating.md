@@ -68,13 +68,53 @@ commits in bedrock's history whose `DOCTRINE_VERSION` ended in **your version nu
 of your `DOCTRINE_VERSION`, matched with `git log -G` so renamed label prefixes still match). Since
 1.1.3, a project whose file reads `myproj-scaffold 1.1.2` instead of `bedrock-scaffold 1.1.2` resolves
 the same base commits as an untouched label — before 1.1.3 the full line was searched verbatim and
-`base unresolved` was the result. When no commit carries your version number, the updater says so on
-its own line and treats every differing file as modified: nothing is overwritten or fast-forwarded.
+`base unresolved` was the result. When no commit carries your version number, the updater prints a line of the form
+`update: no source commit carries version <version> in DOCTRINE_VERSION — nothing is treated as unmodified; differing files are reported DIFFERS and left untouched.`
+and treats every differing file as modified: nothing is overwritten or fast-forwarded.
 
-One caution while leaves `.4.3.2` and `.4.3.3` are open: the updater is **never-overwrite**, not yet
-fully atomic or sidecar-tracked. Backups and sidecars live in gitignored `.bedrock-incoming/`, and if a
-migration or the upgrade gate fails, already-made worktree and index edits are left for you to inspect.
-Run an upgrade on a clean tree and review the staged diff and `.bedrock-incoming/` before committing.
+## What the updater guarantees — and its current limits
+
+The **never-overwrite rule** for project files holds in `apply_spine`: a `spine` file you changed is left
+byte-identical and bedrock's version is written beside it under `.bedrock-incoming/`; a `seed` file that
+exists is never touched; `project` files are never looked at. Step 0 replaces only the updater script
+itself and keeps your previous copy at `.bedrock-incoming/scripts/update_scaffold.sh.previous`.
+
+It is **not yet fully atomic or sidecar-tracked**, and knowing these specific limits before running an
+upgrade is what makes one safe to review:
+
+- **Migrations run in your real worktree, and failures do not roll back.** Migrations run before the
+  final gate and can edit or delete tracked files and stage changes in the git index (some use
+  `git rm --cached`). If a migration fails or the final gate refuses the upgrade, the script exits
+  without undoing earlier migrations' edits. Because it refuses to start on a dirty tree, your committed
+  `HEAD` is untouched: inspect `git status` and `git diff --cached`, and if you want none of the attempt,
+  restore tracked files to `HEAD` with `git reset --hard HEAD` (after confirming no work of yours is
+  mixed in). Untracked files in `.bedrock-incoming/` stay on disk for inspection — never run a real
+  upgrade with `--force` over uncommitted work you care about.
+- **Backups and sidecars live in gitignored `.bedrock-incoming/`.** They are untracked, survive the
+  upgrade commit, and nothing tracks which ones you have already reviewed or merged. If you run another
+  upgrade later, review what is already in that directory rather than assuming all of it is new.
+- **Migrations follow the template's rules, not your project's custom conventions.** For example, the
+  template's date-line cleanup migration removes hand-kept date lines from tracked Markdown files. If
+  your own scripts rely on `.doctrine/` files whose names collide with retired spine seams (for instance
+  a project check still reading `.doctrine/code_paths.txt` for its own allow-list), a migration that
+  deletes that file — or a newer spine library that rejects its presence — will break that project check.
+  Check `.doctrine/` contents and read the migrations that `--plan` lists as "would run" before letting
+  an older project upgrade in one jump.
+- **`MEMORY.md` has a boilerplate fallback.** If the updater cannot repair the current-state block in
+  place, it rewrites that block to generated fields (previous text saved at
+  `.bedrock-incoming/MEMORY.md.previous`). Read `git diff --cached MEMORY.md` and restore your authored
+  `next_action` and `blockers` before committing if they were replaced.
+- **The generated `UPDATE-<version>.1` leaf is marked `done` on a green gate — before sidecars are
+  merged.** A green gate on the upgrade commit means the staged tree satisfies the new checks; it does
+  **not** mean you took or rejected every `.bedrock-incoming/` file. Merging those stays your decision.
+- **The upgrade gate reads `.doctrine/` configuration from `HEAD` (the before-snapshot).** That prevents
+  a commit from weakening the gate judging it, but it also means any new caps or settings brought by the
+  upgrade first apply on your **next** commit. Review `.doctrine/config` and `.doctrine/*.txt` diffs and
+  run `bash scripts/gate` again after committing the upgrade so you meet them deliberately.
+
+Making the whole run happen first in an isolated trial copy on the repository's volume, with hash-checked
+file preservation and migrations restricted to declared write scopes, is open work on the maintenance
+frontier (not shipped yet).
 
 ### The run
 

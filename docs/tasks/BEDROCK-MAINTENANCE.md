@@ -1492,10 +1492,26 @@ process.
     and Verification Logs. Loose `../sync_initial_prompt.py` and `../initial_prompt_targets.txt` removed
     once versioned replacement verified so two copies cannot drift.
 
+- ID: `BEDROCK-MAINTENANCE.4.12`
+  Status: `done`
+  Goal: close every documentation gap between bedrock's Guide (`docs/book/src/`) / doctrine mirror and
+  what actually shipped in 1.1.3–1.1.7 plus the initial-prompt and host-delivery design — maintainer
+  asked whether all of this is thoroughly documented in the mdBook and audit answered honestly no before
+  this slice. §7 rule: Guide is the maintainer's only view into the project; built vs planned must be
+  labelled, never implied.
+  Acceptance: `mdbook build docs/book` succeeds; `BOOK-COVERAGE` green; `TABLE-ARITY-RATCHET` and
+  `DOCPATH` clean; ownership table names `CLAIM_VERIFICATION.md`, `INITIAL_PROMPT.md` and `maintainer/`;
+  `DOCTRINE_ENFORCEMENT.md` mirror matches 1.1.6 `NEUTRALITY` and `MEMORY-ARCH`; Guide documents north
+  star three-lineage loop, containment boundary, `INITIAL_PROMPT.md` content & semantics, six verified
+  global targets + block text, installer usage/rollback/transcript, and built-vs-planned REASONBRAID state.
+  Verification: see checklist below.
+  Commit: `BEDROCK-MAINTENANCE-0034` (pure documentation commit; `DOCTRINE_VERSION` unchanged)
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `BEDROCK-MAINTENANCE.4.12` | `done` | mdBook and registry mirror brought to full coverage of 1.1.3–1.1.7 and initial-prompt architecture (`0034`) |
 | — | `BEDROCK-MAINTENANCE.4.11` | `done` | versioned `maintainer/install_host_prompt.py` + data target list for one-command new-host setup (`0032`) |
 | — | `BEDROCK-MAINTENANCE.4.10` | `done` | canonical git-versioned `INITIAL_PROMPT.md` (maintainer class) with impactful, reconciled rules (`0031`) |
 | — | `BEDROCK-MAINTENANCE.4.9` | `done` | `NEUTRALITY` snapshot-pure hardening: dashed/extensionless scripts, user-home and mounted-volume machine paths, missing harness terms as data (1.1.6) |
@@ -1653,6 +1669,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.12` — `BEDROCK-MAINTENANCE-0034`: thorough mdBook and `DOCTRINE_ENFORCEMENT.md` sync for 1.1.3–1.1.7 and `INITIAL_PROMPT.md` / host installer / north star / peer upgrade status (built vs planned explicit); fixed mangled `gates.md` wording and `reference.md` ownership rows (docs only, version unchanged)
 
 - `2026-12-24` — `.4.11` — `BEDROCK-MAINTENANCE-0032`: versioned host installer `maintainer/install_host_prompt.py` and target data list for auto-loading `INITIAL_PROMPT.md` on new machines; `maintainer/` directory class `maintainer`; `DOCTRINE_VERSION` 1.1.6 → 1.1.7
 
