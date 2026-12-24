@@ -87,10 +87,15 @@ if [ "$NOSELF" != 1 ] && [ "$PLAN" != 1 ] && ! cmp -s "$B/scripts/update_scaffol
 fi
 
 # ── the merge base: EVERY commit that carried the version this project last synced from ──────
-# A version spans several commits when a follow-up lands without a bump, so "unmodified" means
-# identical to the file at ANY of them; the FIRST such commit is the three-way merge base.
-base_rev="$(git -C "$SRC_GIT" log --format=%H -S"$old_version" -- DOCTRINE_VERSION 2>/dev/null | tail -1)"
-removal="$(git -C "$SRC_GIT" log --format=%H -S"$old_version" -- DOCTRINE_VERSION 2>/dev/null | head -1)"
+# Match the VERSION NUMBER (last field of DOCTRINE_VERSION), never the full line: a child may rename the
+# label prefix to its own project name while the version itself is still upstream's. -G keeps the same
+# introduction/removal boundary commits as -S. A version spans several commits when a follow-up lands
+# without a bump, so "unmodified" means identical to the file at ANY of them.
+esc_v="$(printf '%s' "$old_v" | sed 's/\./\\./g')"
+git -C "$SRC_GIT" log --format=%H -G"[[:space:]]${esc_v}\$" -- DOCTRINE_VERSION > "$tmp/version_commits" 2>"$tmp/version_log.err" \
+  || die "git log on source DOCTRINE_VERSION failed ($(head -1 "$tmp/version_log.err"))"
+base_rev="$(tail -n 1 "$tmp/version_commits")"
+removal="$(head -n 1 "$tmp/version_commits")"
 if [ -n "$base_rev" ]; then
   if [ "$removal" = "$base_rev" ]; then BASE_CANDS="$(git -C "$SRC_GIT" rev-list "$sha" --not "$base_rev^" 2>/dev/null)"
   else BASE_CANDS="$(git -C "$SRC_GIT" rev-list "$removal^" --not "$base_rev^" 2>/dev/null)"; fi
@@ -198,6 +203,7 @@ installed_packs="$(sed -n 's/^packs = //p' .bedrock/project 2>/dev/null | head -
 pack_dir_of() { local n="$1" k; for k in lang docs harness; do [ -f "$B/packs/$k/$n/pack" ] && { echo "$k/$n"; return; }; done; }
 
 echo "update: $old_version → $new_version (source $(git -C "$SRC_GIT" rev-parse --short "$sha"), base $( [ -n "$base_rev" ] && git -C "$SRC_GIT" rev-parse --short "$base_rev" || echo unresolved))$( [ "$PLAN" = 1 ] && echo ' — PLAN ONLY, nothing written')"
+[ -n "$base_rev" ] || echo "update: no source commit carries version $old_v in DOCTRINE_VERSION — nothing is treated as unmodified; differing files are reported DIFFERS and left untouched."
 grep -vE '^[[:space:]]*(#|$)' "$B/.bedrock/manifest" | while read -r path cls _; do
   case "$cls" in
     spine|seed) ;;

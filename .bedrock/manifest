@@ -54,6 +54,7 @@ docs/TASK_TREE_README.md                                            spine       
 docs/decisions/INDEX.md                                             project     0.1.0
 docs/decisions/TEMPLATE.md                                          spine       0.1.0
 docs/decisions/decision_context_continuity.md                       maintainer  0.1.0
+docs/decisions/decision_fleet_north_star.md                         maintainer  1.1.3
 docs/decisions/decision_licence.md                                  maintainer  0.1.0
 docs/decisions/decision_neutral_spine_and_packs.md                  maintainer  0.1.0
 docs/decisions/decision_ownership_contract.md                       maintainer  0.1.0

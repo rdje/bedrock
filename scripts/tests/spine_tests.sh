@@ -107,6 +107,7 @@ updater_refuses_dirty_tree              req    BR-01
 updater_refuses_downgrade               req    BR-09
 updater_plan_writes_nothing             req    BR-01
 updater_same_version_is_noop_commitable req    BK-10
+updater_custom_version_prefix_finds_base req    BK-10
 waiver_owner_real_leaf_passes           req    BK-16
 waiver_historical_not_rejudged          req    BR-17
 lesson_decline_per_lesson               req    BR-18
@@ -723,6 +724,23 @@ arm_updater_same_version_is_noop_commitable() {
   # a child already current: the run seeds nothing, updates nothing, and its upgrade commit still passes the gate
   ./scripts/update_scaffold.sh "$SRC_REPO" > "$T/.update.log" 2>&1 || return 1
   grep -q '0 seeded, 0 updated, 0 differ' "$T/.update.log"
+}
+arm_updater_custom_version_prefix_finds_base() {
+  # a child that renamed DOCTRINE_VERSION's label prefix still matches upstream by version number, so a
+  # spine file it never touched is fast-forwarded instead of sidecarred. RED on full-line `git log -S`.
+  git -C "$SRC_REPO" cat-file -e 13bf595^{commit} 2>/dev/null || return 0
+  [ "$(git -C "$SRC_REPO" show 13bf595:DOCTRINE_VERSION | awk '{print $NF}')" = "1.1.2" ] || return 1
+  git -C "$SRC_REPO" show 13bf595:scripts/tests/spine_tests.sh > scripts/tests/spine_tests.sh || return 1
+  printf 'myproj-scaffold 1.1.2\n' > DOCTRINE_VERSION
+  cp "$SRC_REPO/scripts/update_scaffold.sh" scripts/update_scaffold.sh || return 1
+  git add -A && git -c core.hooksPath=/dev/null commit -qm "MYPROJ-SYNC-0001: pin 1.1.2 content under a custom version label" || return 1
+  ./scripts/update_scaffold.sh "$SRC_REPO" --plan > "$T/.plan.log" 2>&1 || return 1
+  grep -Eq '\(source [0-9a-f]+, base [0-9a-f]{7,}\)' "$T/.plan.log" || return 1
+  grep -q 'would update   scripts/tests/spine_tests.sh' "$T/.plan.log" || return 1
+  [ -z "$(git status --porcelain --untracked-files=all)" ] || return 1
+  ./scripts/update_scaffold.sh "$SRC_REPO" > "$T/.update.log" 2>&1 || return 1
+  grep -q 'updated        scripts/tests/spine_tests.sh' "$T/.update.log" && [ ! -f .bedrock-incoming/scripts/tests/spine_tests.sh ] \
+    && cmp -s scripts/tests/spine_tests.sh "$SRC_REPO/scripts/tests/spine_tests.sh"
 }
 
 arm_waiver_owner_real_leaf_passes() {

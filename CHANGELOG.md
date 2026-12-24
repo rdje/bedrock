@@ -1,5 +1,29 @@
 # CHANGELOG.md
 
+## 1.1.3 — 2026-12-24 — the updater finds its base by version number, whatever the label prefix
+
+`BEDROCK-MAINTENANCE-0025` (leaf `BEDROCK-MAINTENANCE.4.3.1`). `update_scaffold.sh` resolved its merge
+base with `git log -S"$old_version"` on the **full** `DOCTRINE_VERSION` line. A child that renamed the
+label prefix (measured live: `reasonbraid-scaffold 0.6.1`) matched no upstream commit: `base unresolved`,
+**0** fast-forwards and **29** files pushed to `.bedrock-incoming/` as though locally modified. The base
+lookup now matches on the version number (the last field, via `git log -G` with the same introduction /
+removal boundary semantics), and says explicitly when no source commit carries that version. Measured on
+a scratch clone of that child after the fix: `base f210a96`, **4** unmodified spine files now updated and
+the **25** genuinely modified ones still untouched. New suite arm
+`updater_custom_version_prefix_finds_base` observed RED on the old updater and GREEN on the new one.
+
+Also records the maintainer's north star (`docs/decisions/decision_fleet_north_star.md`, maintainer-only):
+bedrock as the neutral baseline and feedback hub of a three-lineage project fleet; containment bounds
+whole-read views (`MEMORY.md`, `README.md`) and never caps `docs/tasks/` or `docs/book/`; bedrock lives by
+the rules it ships; and the guarantee contract future updater work (`.4.3.2`–`.4.3.3`) is built to meet.
+
+**For existing children:** run `scripts/update_scaffold.sh <bedrock-url>` (it replaces itself first, then
+runs the fixed version). No migration and no `.doctrine/` config change. Projects that renamed the first
+word of `DOCTRINE_VERSION` will now see unmodified spine files fast-forward instead of landing in
+`.bedrock-incoming/`; locally modified files remain untouched. Remaining known updater gaps (atomic
+trial/rollback, `code_paths.txt` collision with child checks) are open leaves `.4.3.2` and `.4.3.3` — until
+those land, prefer running updates when you are ready to review `.bedrock-incoming/` before committing.
+
 ## 1.1.2 — 2026-09-30 — a refused suite run keeps the log it points at
 
 `BEDROCK-MAINTENANCE-0022` (leaf `BEDROCK-MAINTENANCE.4.2`). When the conformance suite could not build its base

@@ -4,6 +4,15 @@ Detailed technical notes — root cause, implementation, validation — per slic
 engineering-continuity surface (not the public docs). Newest first. These are bedrock's own
 notes; a child starts with a fresh file.
 
+## _(2026-12-24)_ — match upstream versions by number, never by label prefix; probe the real layout
+
+- `DOCTRINE_VERSION` is `<label> X.Y.Z`: a child owns `<label>` and may rename it (`reasonbraid-scaffold`).
+  `git log -S` on the full line therefore misses every upstream commit carrying `X.Y.Z`; `-G` on
+  `[[:space:]]X\.Y\.Z$` finds them with identical introduction/removal boundaries.
+- Probing `scripts/update_scaffold.sh` by copying it outside `scripts/` broke the probe itself: `ROOT`
+  follows `${BASH_SOURCE[0]}`'s parent directory, so the copy read `target/`'s (nonexistent) state inside
+  the enclosing git worktree. Always run a repo script from its real `scripts/` path in a scratch clone.
+
 ## _(2026-09-04)_ — a template's trial must include the first commit
 
 - Every gate was green on the generated project and the first commit still failed: the doctrines judge STAGED

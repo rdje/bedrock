@@ -37,6 +37,18 @@ harness, it is a pack. If it helps only one project, it stays in that project. T
 below makes this mechanical; the ranked backlog in `docs/tasks/BEDROCK-MAINTENANCE.md` (leaf `.4`)
 is that question applied to what is known today.
 
+**The north star around that bar (`docs/decisions/decision_fleet_north_star.md`, 2026-12-24):**
+bedrock is the neutral baseline *and* the feedback hub of a fleet of three lineages — pre-bedrock
+hand-aligned repos, pre-manifest spawned children and current manifest children — not only a two-way
+pipe with PGEN. Projects amend rules where rules cause friction; we monitor both the rules and **how
+they are enforced** across that fleet (read-only on every other repo, §21-style boundary), and promote
+back only what is inherently project-neutral, proven stronger by behavioural differential on shared
+fixtures. Two binding corollaries: (a) **containment bounds views, never canonical stores** — no global
+byte/file-count/line ceilings on `docs/tasks/` or `docs/book/` (director rulings of 2026-10-18 and
+2026-12-02 recorded in `archogen` after a task-tree byte cap blocked three landings in one day); (b)
+**bedrock lives by the rules it ships** — a gap between the two is a defect owned in the tree. And an
+update from bedrock is trusted only when nothing in the running project is lost or negatively amended.
+
 ## The architecture, in one screen
 
 | Layer | Where | What to know before touching it |

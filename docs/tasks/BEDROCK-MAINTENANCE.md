@@ -748,10 +748,12 @@ process.
   Commit: `BEDROCK-REVIEW-0001` … `BEDROCK-REVIEW-0010`.
 
 - ID: `BEDROCK-MAINTENANCE.4`
-  Status: `pending`
+  Status: `active`
   Goal: the standing enhancement loop after 1.0.0 — the backlog below, each item its own leaf, each
   passing the admission test (`MAINTAINING.md`: Q0 pack gate, Q1 value, Q2 nouns) and landing with a
-  suite arm. Candidates, ranked by what they buy any project on day one:
+  suite arm. Steered by the maintainer's north star (`docs/decisions/decision_fleet_north_star.md`):
+  trustworthy BEDROCK → project updates (`.4.3`), artifact cleanup and self-rule alignment (`.4.4`),
+  fleet doctrine monitoring (`.4.5`), session/host instruction packaging (`.4.6`), then candidates:
   1. **Evidence re-run in CI** — the un-fakeable leg: for every `evidence: rc=N cmd="…"` line a commit
      adds, CI re-runs `cmd` in the child and compares `rc`; a mismatch is a breach. Closes the honest
      limit every acceptance check states.
@@ -897,11 +899,259 @@ process.
     (`rc=0`).
   - [x] **LOCKSTEP** — `CHANGELOG.md` 1.1.2, `DOCTRINE_VERSION`, `MEMORY.md`.
 
+- ID: `BEDROCK-MAINTENANCE.4.3`
+  Status: `active`
+  Goal: make BEDROCK → project updates trustworthy enough to run on a live project — guarantee that
+  nothing in the project is lost or amended in a negative way (`decision_fleet_north_star.md`).
+  Children: `.4.3.1` (done), `.4.3.2`, `.4.3.3` (pending).
+
+- ID: `BEDROCK-MAINTENANCE.4.3.1`
+  Status: `done`
+  Goal: resolve the updater's merge base by VERSION NUMBER, not the full `DOCTRINE_VERSION` label line,
+  so children that renamed the label prefix (measured live: `reasonbraid-scaffold 0.6.1`) fast-forward
+  their unmodified spine files instead of sidecar-ing all of them; say so explicitly when base is unknown.
+  Acceptance: `-G` version-number match resolves the same boundary commits as `-S` on the full line;
+  a custom-prefix child fast-forwards an unmodified old spine file (`--plan` writes nothing); a suite
+  arm pins it and was observed RED on the old updater.
+  Verification: see the checklist below.
+  Commit: `BEDROCK-MAINTENANCE-0025`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — `scripts/update_scaffold.sh:92-93` resolved `base_rev` / `removal`
+    with `git log -S"$old_version"`, the whole `DOCTRINE_VERSION` line, although `old_v` (the bare version
+    number) was already parsed at line 75. Measured on a scratch clone of a sibling carrying
+    `reasonbraid-scaffold 0.6.1` (run from `scripts/update_scaffold.sh --plan`, `rc=0`): header printed
+    `base unresolved` and summary printed `33 to seed, 0 to update (unmodified), 29 differ`. Also measured
+    in a first probe attempt: invoking the script copied outside a repo's `scripts/` dir made `ROOT`
+    follow the script location (`target/`) and read `bedrock-scaffold 0.0.0` — recorded as a lesson.
+  - [x] **ADDRESSED (verified)** — base lookup now searches `-G"[[:space:]]${esc_v}\$"` (dots escaped) over
+    `DOCTRINE_VERSION` into `$tmp/version_commits`, with a `die` on git failure and an explicit stdout line
+    when `base_rev` is empty. Same boundary check before edit: `-G` on `0.6.1` and `-S` on
+    `bedrock-scaffold 0.6.1` both returned top `72644f5` / bottom `f210a96`. After on the same scratch
+    clone (`--plan`, `rc=0`): `base f210a96` and `33 to seed, 4 to update (unmodified), 25 differ`; `rc=0`
+    and `--plan` left the scratch git tree clean. New suite arm: revert-and-reapply — old updater →
+    `arms: 0 pass / 0 xfail / 1 fail / 0 xpass (of 1)` (`rc=1`); fixed updater →
+    `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`).
+  - [x] **NO REGRESSION** — full suite under bash 5.3.15 in an isolated clone of this slice's staged tree →
+    `arms: 90 pass / 0 xfail / 0 fail / 0 xpass (of 90)` (`rc=0`); stock `/bin/bash` 3.2.57 targeted updater
+    arms (`updater_custom_version_prefix_finds_base`, `updater_never_overwrites_modified`,
+    `updater_self_replaces`, `updater_plan_writes_nothing`) → `rc=0` each (1 pass each); full enforcer on the
+    index with this commit's subject → `=== all doctrines green ===` (`rc=0`), `mdbook build docs/book` →
+    `HTML book written` (`rc=0`).
+  - [x] **FIX** — version-number `-G` match in `scripts/update_scaffold.sh`, explicit unknown-base notice,
+    suite arm `updater_custom_version_prefix_finds_base`, Guide `updating.md` base rule documented.
+  - [x] **LOCKSTEP** — `DOCTRINE_VERSION` 1.1.2 → 1.1.3, `CHANGELOG.md` 1.1.3 (for-existing-children note),
+    `docs/book/src/updating.md`, `docs/decisions/decision_fleet_north_star.md` (+ `INDEX.md` and manifest
+    `maintainer` entry), `MAINTAINING.md` north star, `.4.3`–`.4.6` leaves + frontier, `MEMORY.md`,
+    `LIVE_STATUS.md`, `DEV_NOTES.md` lesson.
+
+  promotion: declined (encoded in the updater's version-number match and its suite arm; lesson also in DEV_NOTES.md and Guide)
+
+- ID: `BEDROCK-MAINTENANCE.4.3.2`
+  Status: `pending`
+  Goal: make an update run **atomically in an isolated trial copy on the repository's own volume** and
+  keep bookkeeping honest, so a refusal leaves the real checkout byte-identical and clean, and nothing
+  authored is replaced by boilerplate. Logged 2026-12-24 from code inspection (§15 defect ownership).
+  Repro / measured facts (in `scripts/update_scaffold.sh` at 1.1.2):
+  - migrations run at `:249` (`out="$(bash "$m" "$new_version" 2>&1)"`) **directly in the project worktree
+    before classification**, and a migration failure (`die`, `:252`) or gate refusal (`exit 1`, `:373`)
+    exits **without restoring worktree or index** (migrations even stage deletions: `0002` runs
+    `git rm -q --cached`). Message `nothing is committed` is true of `HEAD`, not of the index.
+  - `migrations/0001` deletes `Last updated:` lines from **every** `git ls-files '*.md'` path, including
+    project books and records, not just spine-governed templates.
+  - `MEMORY.md` fallback (`:355-358`) rewrites the current-state block with generated boilerplate when
+    `awk` repair finds no match (previous text only in gitignored `.bedrock-incoming/`).
+  - `.bedrock-incoming/` is gitignored (`.gitignore`), so backups (`.previous`, step-0 updater backup) and
+    unmerged sidecars are untracked and nothing tracks which were reviewed across runs.
+  - `docs/tasks/UPDATE-<ver>.md` is generated with `- Status: done` before the user reviews or merges any
+    `.bedrock-incoming/` sidecar.
+  - The gate runs via `spine_config` from `before` (`HEAD`), so new `.doctrine/config` values shipped by
+    the update are **untested** on the upgrade commit and first bite on the user's next commit; updater
+    never runs `scripts/run check` or tests an ordinary next commit.
+  Impact: half-applied worktree/index on refusal; project-authored doc lines or pointer content replaced;
+  false confidence from a `done` leaf whose gate never saw the new config.
+  Acceptance (planned): trial executes in an on-volume scratch clone/copy; real checkout is touched only
+  after gate (with AFTER config) + declared `check` verb + hash-preservation audit pass; hashes of all
+  locally modified and project-owned files unchanged before → after; `MEMORY.md` authored fields never
+  replaced by boilerplate; sidecars left unmerged keep an open review leaf (`pending`/`active`), never
+  auto-`done`; suite arms inject a failing migration and a failing gate and prove `git status --porcelain`
+  and `git rev-parse HEAD` and full index unchanged.
+
+- ID: `BEDROCK-MAINTENANCE.4.3.3`
+  Status: `pending`
+  Goal: stop `.doctrine/` namespace collisions between spine-retired seam names and project-owned files,
+  and scope migrations so they never break non-spine project scripts. Logged 2026-12-24 (§15).
+  Repro / measured facts:
+  - `archogen` (0.10.0 child) and `reasonbraid` (custom 0.6.1 prefix) still use `.doctrine/code_paths.txt`
+    for their own gates: `archogen/scripts/check_untracked_code.sh:39-40` requires it to exist (notes and
+    fails when absent); `reasonbraid/scripts/check_task_acceptance.sh:83` and
+    `reasonbraid/scripts/check_task_tree_ownership.sh:88` read it; `reasonbraid/scripts/control_receipts.py:34`
+    lists it. Measured by read-only grep on 2026-12-24.
+  - Yet bedrock's `scripts/lib/spine.sh:185-188` (`spine_load_docs_re`) REFUSES every governed change if
+    `.doctrine/code_paths.txt` exists in `before`, and `migrations/0002-retire-code-paths.sh` (`since:
+    0.14.0`) unconditionally deletes it (`git rm -q --cached` + `rm -f`). Upgrading `archogen` runs `0002`
+    and removes a file `check_untracked_code.sh` needs; upgrading `reasonbraid`'s `spine.sh` while its
+    locally hardened `check_task_acceptance.sh` is kept (never overwritten) would make every code commit
+    REFUSE. That is a concrete negative amendment of a running project — the maintainer's exact fear.
+  - Child `.doctrine/` extension is real and varied: `reasonbraid/.doctrine/` holds 16 entries (custom TSV
+    registries and a `workflows` subdir); `stitchcad/.doctrine/` holds subdirs `history_archive`,
+    `live_document_size`. Meanwhile `semulith`, `fsmgen`, `linkedspec`, `specforge` have an un-dotted
+    `doctrine/` directory of containment registries — a different convention, not spine's.
+  Acceptance (planned): migration `0002` (and its successor behaviour) checks whether non-spine scripts in
+  the project still reference `.doctrine/code_paths.txt` and refuses with a named explanation instead of
+  deleting; `spine.sh`'s retired-seam refusal applies only to spine's own governance path (or is enforced
+  via updater migration refusal, never by `spine.sh` hard-failing on a file a child's checks own); a suite
+  arm builds a child whose custom check reads `.doctrine/code_paths.txt` and proves upgrade neither deletes
+  that file nor bricks the child's commits.
+
+- ID: `BEDROCK-MAINTENANCE.4.4`
+  Status: `pending`
+  Goal: artifact cleanup cadence and bedrock living by its own rules (and refining rules that do not earn
+  their keep). Children: `.4.4.1`, `.4.4.2` (both pending).
+
+- ID: `BEDROCK-MAINTENANCE.4.4.1`
+  Status: `pending`
+  Goal: run the §8 startup artifact cleanup (no `docs/ARTIFACT_CLEANUP.md` existed at session start), record
+  the date and one-line summary in a tracked maintainer-class record, and check §13 off-volume residue left
+  by suite/probe runs without touching ambiguously shared caches. Scope: remove only 100%-safe untracked
+  scratch (`target/foo`, `target/foo2`, `target/trial`, `target/trial2`, `target/trial3`,
+  `target/doctrine_scratch`, stray `target/*.log`, and this session's `target/probe_base` after its
+  evidence is quoted), never sibling repos or shared caches. Acceptance: cleanup record committed and
+  classified `maintainer` in `.bedrock/manifest`; enforcer green.
+
+- ID: `BEDROCK-MAINTENANCE.4.4.2`
+  Status: `pending`
+  Goal: close the four measured places where bedrock does not live by what it tells projects, and retire
+  `LIVE_STATUS.md` from required spine lockstep if it does not earn its place. Logged 2026-12-24:
+  1. `LIVE_STATUS.md` in bedrock is still the unbootstrapped consumer template (`Roadmap seeded into
+     task-trees | Not Started | drop your roadmap in ROADMAP.md`, `_(your first milestone)_`) although
+     `COMMIT.md` calls it the authoritative tracker reviewed before every commit. Maintainer also noted
+     (2026-12-24) many projects deleted `CHANGES.md`/`CHANGELOG.md` and questioned whether `LIVE_STATUS.md`
+     is pertinent: census showed `CHANGES.md` in 6 repos, `CHANGELOG.md` in 7, neither in 3 (`anvil`,
+     `fsmgen`, `specforge`); `LIVE_STATUS.md` in the 7 `CHANGELOG.md` repos and 9 without; no gate requires
+     either (`MEMORY-ARCH` checks neither). Plan: drop `LIVE_STATUS.md` from `COMMIT.md` / bootstrap seed /
+     `DOCTRINE_ENFORCEMENT.md` LOCKSTEP (leave existing children's files untouched — never delete a
+     `project` file blindly; `LIVE_STATUS.md` is class `project` in manifest, so updater never touches it);
+     keep `CHANGELOG.md` in bedrock for template release notes ("for existing children") and make its
+     seed guidance say product children keep a changelog only if they cut releases.
+  2. `LESSON-PROMOTION` reports `ok` at `0` new dated lessons in `DEV_NOTES.md` (bedrock's own
+     `DEV_NOTES.md` had no entry between 2026-09-04 and 2026-12-24). State its honest limit in header and
+     `DOCTRINE_ENFORCEMENT.md` / Guide: it governs lessons *written*, it cannot prove a lesson was learned;
+     do NOT add a ceremonial per-commit `DEV_NOTES.md` requirement (containment anti-pattern).
+  3. `.github/workflows/doctrines.yml:66` runs `--self-test` on a hardcoded list of 5 filenames while
+     `MAINTAINING.md` tells authors to write `--self-test` into every new check: a 6th check's self-test is
+     silently never run in CI. Replace with discovery over checks advertising `--self-test` (or over all
+     `scripts/check_*.sh` with a derived skip list) plus a non-empty census assertion so empty discovery
+     REFUSES. Suite arm: a new check with a failing `--self-test` added without editing the workflow fails CI
+     self-test step.
+  4. Bedrock's own `.doctrine/config` leaves `readme_line_cap = 300` / `readme_byte_cap = 16384` untightened
+     on its 88-line README although `README_POLICY.md` asks each adopter to set reviewed caps with modest
+     headroom. Set reviewed caps for bedrock's own README (in a dedicated governed config commit as
+     required by BK-06 `.doctrine/` seam repair rules — check `config` edit rules first).
+
+- ID: `BEDROCK-MAINTENANCE.4.5`
+  Status: `pending`
+  Goal: a **read-only fleet doctrine monitor** (maintainer-class only, never child `spine` — children do
+  not have sibling fleets) plus the cross-repo behavioural differential (`.4` item 10 below) as its
+  verdict engine, per `decision_fleet_north_star.md`.
+  Scope: read-only census/classification of every git repo beside bedrock into the four measured families
+  (manifest child / pre-manifest child / hand-aligned driver / non-spine); map universal checks by
+  registry ID inside the driver (hand-aligned repos mix domain checks into `DOCTRINES` — `pgen` has 52
+  `check_*.sh` files and no `project.sh` slot) and find CI enforcement by grepping ALL workflow files for
+  enforcer invocations (never test `workflows/doctrines.yml` existence — all 7 hand-aligned repos lack that
+  filename while having CI workflows); three-way drift `(base, child, HEAD)` with base from
+  `.bedrock/manifest`/`DOCTRINE_VERSION` or an explicitly-labelled estimated tag match (never two-way diff
+  against `HEAD`); enforcement pain/escape signals (`Spine-Exception:` counts in `git log`,
+  `ci_range_since` moves, cap changes in `.doctrine/config`, new files in `.doctrine/`, added project
+  checks); ranked promotion candidates only for inherently project-neutral invariants, converged on
+  independently in ≥2 repos preferred. Verdict differential runs each candidate check version against
+  shared RED/GREEN fixtures in isolated on-volume scratch copies (never inside a live sibling checkout),
+  comparing verdicts — never text `diff` (11 of 12 shared files differ by 15–559 lines by design).
+  Hard boundaries: strictly read-only on every sibling repo (§21 — no `git fetch` into sibling `.git`, no
+  config write, no commit); report written inside bedrock; no auto-port; host-specific paths never
+  hardcoded in logic (discover siblings relative to bedrock root or via maintainer-only config; keep
+  `NEUTRALITY` green and `BOOK-COVERAGE` satisfied if an entry-point script is added — Guide
+  `maintaining.md` chapter names maintainer tooling). Acceptance: census reproduces the 2026-12-24
+  family table from tools on demand, differential proves child-harder vs child-looser on fixtures, suite
+  arm covers both.
+
+- ID: `BEDROCK-MAINTENANCE.4.6`
+  Status: `pending`
+  Goal: retire the 356-line manual first-prompt paste (`instructions.txt` lines 1–356 at the parent of the
+  repos) by putting every instruction in the layer that auto-loads it. Measured 2026-12-24:
+  - `instructions.txt` (840 lines, untracked host scratchpad, parent dir is not a git repo) holds lines
+    1–356 active and 357–840 stale doctrine-intro notes + ad-hoc Q&A. Below the cut at lines 379–396 sits
+    `## 25. REASONBRAID Onboarding` (localhost onboarding URL + *do not ask me about quiet windows, handle
+    via REASONBRAID peers autonomously*; peer notifications highest priority) — NOT being pasted today, and
+    **contradicting** §23 RAM policy inside lines 1–356 which tells agents to ask the user for a quiet
+    window and wait for confirmation.
+  - Already auto-loaded without pasting: project `AGENTS.md` (read natively by Kimi Code — confirmed in
+    Kimi Code `data-locations` docs and by this session's injected instructions; `codex`, `pi` packs rely
+    on it; `claude` pack ships `CLAUDE.md` with `@AGENTS.md`). Global harness files: `~/.claude/CLAUDE.md`,
+    `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` ALREADY EXIST and are byte-identical (2,074 B, the director's
+    2026-11-18 generated-artifacts rule). Kimi Code global instructions: `~/.kimi-code/AGENTS.md` (Kimi-only)
+    or `~/.agents/AGENTS.md` (cross-tool generic), both absent today (verified in official Kimi Code
+    `data-locations` docs and `ls`). `~/.kimi-code/` has no `AGENTS.md` yet — creating it clobbers nothing.
+  - `CLAUDE.md` drift in older repos: `pgen/CLAUDE.md` and `archogen/CLAUDE.md` are full-body bootstrap
+    copies (not `@AGENTS.md` adapters like fsmgen's and bedrock's claude pack), so Claude Code in those
+    repos can read stale rules unless their own sessions convert them (never edited by bedrock — §21).
+  Plan: (a) land universal rules from `instructions.txt` 1–356 into spine `AGENTS.md` / `COMMIT.md` where
+  Q1-neutral and not already present (defect ownership §15, CI tiering §16/§22, product priority §24,
+  read-only sibling repos §21, submodule black-box §20 — adapt wording to be host-neutral, no `/Volumes/...`
+  paths); (b) version canonical host-wide rules as a bedrock `maintainer` file (with a sync script that
+  PRESERVES and incorporates the existing 2026-11-18 generated-artifacts block and reconciles §23 quiet
+  windows with REASONBRAID peer coordination per maintainer's line-379 rule — flag exact precedence to
+  maintainer before activating on home files; line-381's onboarding URL stays OUT — torn-down tenant, fresh link at
+  enrollment time); (c) reduce the manual paste to a ≤5-line session kick
+  (`Resume per AGENTS.md and MEMORY.md; confirm clean tree and frontier, then full PNT.`), printable via a
+  tiny command. External policy sync lines (§14/§17/§18 pointing at `../fsmgen/...` and `../pgen/...`)
+  are dropped: README policy is already repo-local, and any claim-verification adoption is a project-owned
+  copy, never a cross-repo absolute path. Syncing into `~/` global harness files is done only with the
+  maintainer's explicit confirmation of the generated content.
+
+- ID: `BEDROCK-MAINTENANCE.4.7`
+  Status: `pending`
+  Goal: use ReasonBraid (rb) as the transport for peer-driven BEDROCK → project upgrades and feedback
+  (maintainer steering 2026-12-24): bedrock's peer sends a structured upgrade brief to a project's peer;
+  **the peer agent in charge of that project** applies the required doctrine/policy/rule changes in its
+  own repository and replies with verified outcomes. Decision + protocol invariants recorded in
+  `docs/decisions/decision_fleet_north_star.md` ("Upgrade propagation through ReasonBraid peers").
+  Public CLI surface verified from `../reasonbraid/docs/book/src/cli.md` (read-only, 2026-12-24):
+  `rb mailbox join '<link>'` from each worktree (ignored `.reasonbraid-cli/` state per worktree, default
+  display name = lowercase git root), `rb mailbox peers --json`, `rb mailbox send "<peer>" --kind …`
+  (`--idempotency-key`, `retry-send` for unconfirmed), `rb mailbox reply "$MESSAGE_ID"`, `rb mailbox open`,
+  `rb mailbox ack`, `rb mailbox inbox`/`wait`, `rb mailbox broadcast --summary-json`, and wake adapters
+  (`rb mailbox wake kimi-once`, `kimi-configure`, `claude-*`, `codex-*`, `pi-*`). Keep role IDs out of
+  shared command logs per cli.md guidance; address by enrollment name / `--enrollment-name`.
+  External blocker for LIVE trials only: all rb instances torn down (maintainer confirmed 2026-12-24, rb
+  under active debug); maintainer will announce when rb is back in service and provide a fresh onboarding
+  link. Never start rb ourselves or modify `../reasonbraid`. Never reuse the stale `tenant_id` link from
+  `instructions.txt:381`.
+  Slices planned: (1) offline-testable brief format + reply outcome contract + sender/renderer script
+  (transport seam invokes `rb` CLI by name so suite stubs `rb` on `PATH` — proves idempotency keys,
+  handoff-ready guard wording, refusal on missing commit SHA in an `applied` reply, and parse/timeout
+  errors without any rb server; name new entry-point script in Guide `maintaining.md` for `BOOK-COVERAGE`);
+  (2) once maintainer signals rb is ready: bedrock joins with maintainer-supplied link (`.gitignore` entry
+  for `.reasonbraid-cli/` verified), creates 2 fresh scratch children in `target/` at an older version with
+  seeded local customisations, enrolls one scratch peer per child, sends pinned briefs and verifies peers
+  apply on handoff-ready state, pass their hooks and reply with real commit SHAs + friction reports;
+  (3) only when maintainer asks, extend to live sibling peers. Acceptance: offline suite arms green under
+  bash 5.3 and `/bin/bash` 3.2 before live phase; live phase evidence recorded with exact commit SHAs.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BEDROCK-MAINTENANCE.4` | `pending` | the enhancement loop after 1.0.0 — pick the next candidate from its list (evidence re-run in CI first) |
+| 1 | `BEDROCK-MAINTENANCE.4.4.1` | `pending` | §8 artifact cleanup is overdue (`docs/ARTIFACT_CLEANUP.md` absent); fast and unblocks clean slices |
+| 2 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
+| 3 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
+| 4 | `BEDROCK-MAINTENANCE.4.4.2` | `pending` | bedrock lives by its own rules: `LIVE_STATUS.md` retirement, self-test discovery, `LESSON-PROMOTION` limit, README caps |
+| 5 | `BEDROCK-MAINTENANCE.4.5` | `pending` | read-only fleet doctrine monitor + behavioural differential (promotes what works back to bedrock) |
+| 6 | `BEDROCK-MAINTENANCE.4.6` | `pending` | canonical session/host instructions — end the 356-line copy-paste |
+| 7 | `BEDROCK-MAINTENANCE.4.7` | `pending` | rb-mediated peer-driven upgrades: bedrock sends briefs, each project's peer applies & replies (live part waits for rb service) |
+| — | `BEDROCK-MAINTENANCE.4.3.1` | `done` | updater base resolved by version number, fixing custom `DOCTRINE_VERSION` prefixes such as `reasonbraid-scaffold 0.6.1` (1.1.3) |
+| — | `BEDROCK-MAINTENANCE.4.3` | `active` | trustworthy BEDROCK → project updates umbrella (`.4.3.1` done, `.4.3.2`–`.4.3.3` open) |
 | — | `BEDROCK-MAINTENANCE.4.2` | `done` | a refused suite run keeps the work directory its message points at (1.1.2) |
 | — | `BEDROCK-MAINTENANCE.4.1.1` | `done` | the Knowledge Map generator reads a tree file of any size without a false REFUSED (1.1.1) |
 | — | `BEDROCK-MAINTENANCE.4.1` | `done` | the bedrock Guide (mdBook) live at <https://rdje.github.io/bedrock/>, the `BOOK-COVERAGE` gate, the `book` workflow (1.1.0) |
@@ -958,6 +1208,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 - None.
 
 ## Verification Log
+
+- `2026-12-24` — `.4.3.1`: before → after on a scratch clone of `reasonbraid` (`reasonbraid-scaffold 0.6.1`, `--plan`, `rc=0`): `base unresolved`, `33 to seed, 0 to update (unmodified), 29 differ` → `base f210a96`, `33 to seed, 4 to update (unmodified), 25 differ`. Revert-and-reapply on `updater_custom_version_prefix_finds_base`: old updater `0 pass / 1 fail` (`rc=1`), fixed updater `1 pass` (`rc=0`). Full suite in an isolated clone of the staged tree under bash 5.3.15 → `arms: 90 pass / 0 xfail / 0 fail / 0 xpass (of 90)` (`rc=0`); under `/bin/bash` 3.2.57 four updater arms (`updater_custom_version_prefix_finds_base`, `updater_never_overwrites_modified`, `updater_self_replaces`, `updater_plan_writes_nothing`) → all `rc=0`. Host note: full suite took ~20 min under host-wide exec contention from parallel sibling jobs (load average ~55, memory ~69% free throughout); run in an isolated on-volume clone so main worktree edits were not blocked.
 
 - `2026-09-30` — `.4.2` observed on GitHub for `13bf595` (1.1.2): `doctrines` run `36768963131` → `enforce success`, `enforcer-selftest (ubuntu-latest) success`, `enforcer-selftest (macos-latest) success`; `book` run `36768963222` → `build success`, `deploy success`. Tagged `v1.1.2`.
 
@@ -1037,6 +1289,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.3.1` — `BEDROCK-MAINTENANCE-0025`: `update_scaffold.sh` finds its merge base by version number (`-G` on last field of `DOCTRINE_VERSION`) instead of full label line, fixing custom prefixes like `reasonbraid-scaffold 0.6.1`; explicit notice when base is unknown; `decision_fleet_north_star.md` + leaves `.4.3`–`.4.7` (incl. rb-mediated peer-driven upgrades); `DOCTRINE_VERSION` 1.1.2 → 1.1.3
 
 - `2026-09-30` — `.4.2` — `BEDROCK-MAINTENANCE-0022`: a REFUSED suite run keeps its work directory and says where, so the `see $WORK/bootstrap.log` it prints is true; green and failed runs still remove it; `DOCTRINE_VERSION` 1.1.1 → 1.1.2
 

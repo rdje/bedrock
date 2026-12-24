@@ -61,6 +61,21 @@ and will be brought up to date (`would update`), and what you changed and will *
 touched (`would differ`). `TOOLBOX.md` appears in none of them: it is a `seed` file, yours since
 creation, and the updater never looks at it again.
 
+### How the base commit is found (and what `base unresolved` means)
+
+To know whether a `spine` file you have is "unmodified since your last sync", the updater looks for
+commits in bedrock's history whose `DOCTRINE_VERSION` ended in **your version number** (the last field
+of your `DOCTRINE_VERSION`, matched with `git log -G` so renamed label prefixes still match). Since
+1.1.3, a project whose file reads `myproj-scaffold 1.1.2` instead of `bedrock-scaffold 1.1.2` resolves
+the same base commits as an untouched label — before 1.1.3 the full line was searched verbatim and
+`base unresolved` was the result. When no commit carries your version number, the updater says so on
+its own line and treats every differing file as modified: nothing is overwritten or fast-forwarded.
+
+One caution while leaves `.4.3.2` and `.4.3.3` are open: the updater is **never-overwrite**, not yet
+fully atomic or sidecar-tracked. Backups and sidecars live in gitignored `.bedrock-incoming/`, and if a
+migration or the upgrade gate fails, already-made worktree and index edits are left for you to inspect.
+Run an upgrade on a clean tree and review the staged diff and `.bedrock-incoming/` before committing.
+
 ### The run
 
 ```text
