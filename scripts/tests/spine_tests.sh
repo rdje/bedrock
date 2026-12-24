@@ -61,6 +61,7 @@ spine_docs_deleted                      req    BK-13
 claim_verification_shipped_and_required req    NT-14
 live_status_not_seeded_or_required        req    NT-14
 neutrality_covers_terms_paths_scripts   req      NT-09
+host_prompt_installer_new_machine       req      HOST
 child_without_claude_md_passes          req    NT-08
 project_slot_not_executable             req    BK-14
 git_failure_refused                     req    BK-17
@@ -913,11 +914,61 @@ arm_bedrock_itself_green_in_ci_mode() {
   [ "$rc" -eq 0 ] && grep -q 'NEUTRALITY: OK' "$T/.self.log" && grep -q 'MANIFEST: OK' "$T/.self.log" && grep -q 'BOOK-COVERAGE: OK' "$T/.self.log"
 }
 
+arm_host_prompt_installer_new_machine() {
+  # new-host setup is explicit and host-scoped: fresh repo path + isolated HOME creates the listed global
+  # targets, is idempotent, --check verifies, moving repo re-points blocks, rollback is byte-exact
+  [ -f maintainer/install_host_prompt.py ] || return 0   # maintainer-only; absent in children
+  command -v python3 >/dev/null 2>&1 || return 0
+  repo="$T/origin/bedrock"; home="$T/newhome"
+  mkdir -p "$repo/maintainer" "$home/.claude" || return 1
+  cp maintainer/install_host_prompt.py maintainer/initial_prompt_targets.txt "$repo/maintainer/" || return 1
+  cp INITIAL_PROMPT.md "$repo/INITIAL_PROMPT.md" || return 1
+  ( cd "$repo" && git init -q -b main . && git config user.email t@example.invalid && git config user.name t \
+    && git add INITIAL_PROMPT.md maintainer && git -c core.hooksPath=/dev/null commit -qm init ) || return 1
+  printf '# PRE-EXISTING HOST RULE\nkeep me verbatim\n' > "$home/.claude/CLAUDE.md"
+  chmod 600 "$home/.claude/CLAUDE.md"
+  # --check is read-only and must fail before wiring (never create files)
+  HOME="$home" python3 "$repo/maintainer/install_host_prompt.py" --check > "$T/.chk0.log" 2>&1 && return 1
+  [ ! -e "$home/.codex" ] || return 1
+  HOME="$home" python3 "$repo/maintainer/install_host_prompt.py" --backup-dir "$T/backups" > "$T/.ins1.log" 2>&1 || { cat "$T/.ins1.log"; return 1; }
+  bdir="$(sed -n 's/^backups and rollback manifest: //p' "$T/.ins1.log" | tail -1)"
+  [ -n "$bdir" ] || return 1
+  HOME="$home" python3 "$repo/maintainer/install_host_prompt.py" --check >/dev/null 2>&1 || return 1
+  python3 - "$bdir/manifest.json" "$home" "$repo/INITIAL_PROMPT.md" <<'PYARM' || return 1
+import json, sys
+from pathlib import Path
+recs = json.loads(Path(sys.argv[1]).read_text())
+assert len(recs) == 6, len(recs)
+home = Path(sys.argv[2])
+for r in recs:
+    t = Path(r["target"])
+    assert str(t).startswith(str(home) + "/"), t
+    data = t.read_text()
+    assert data.count("INITIAL-PROMPT-BLOCK:START") == 1 and data.count("INITIAL-PROMPT-BLOCK:END") == 1
+    assert ("read `" + sys.argv[3] + "`") in data
+claude = home / ".claude/CLAUDE.md"
+assert claude.read_text().startswith("# PRE-EXISTING HOST RULE\nkeep me verbatim\n\n")
+assert (claude.stat().st_mode & 0o777) == 0o600
+PYARM
+  snap() { python3 -c 'import hashlib,sys; from pathlib import Path; [print(hashlib.sha256(p.read_bytes()).hexdigest(), str(p)) for p in sorted(Path(sys.argv[1]).rglob("*")) if p.is_file()]' "$1"; }
+  s1="$(snap "$home")"
+  HOME="$home" python3 "$repo/maintainer/install_host_prompt.py" --backup-dir "$T/backups_repeat" > "$T/.insrep.log" 2>&1 || return 1
+  [ "$s1" = "$(snap "$home")" ] || return 1
+  moved="$T/moved/bedrock"; mkdir -p "$(dirname "$moved")"
+  git clone -q "$repo" "$moved" 2>/dev/null || return 1
+  HOME="$home" python3 "$moved/maintainer/install_host_prompt.py" --backup-dir "$T/backups_move" > "$T/.insm.log" 2>&1 || return 1
+  HOME="$home" python3 "$moved/maintainer/install_host_prompt.py" --check >/dev/null 2>&1 || return 1
+  grep -qF "read \`$moved/INITIAL_PROMPT.md\`" "$home/.claude/CLAUDE.md" || return 1
+  HOME="$home" python3 "$repo/maintainer/install_host_prompt.py" --rollback "$bdir" --yes >/dev/null 2>&1 || return 1
+  printf '# PRE-EXISTING HOST RULE\nkeep me verbatim\n' > "$T/expected_claude"
+  cmp -s "$home/.claude/CLAUDE.md" "$T/expected_claude" || return 1
+  [ "$(find "$home" -type f | wc -l | tr -d ' ')" = "1" ]
+}
 arm_child_carries_no_book() {
   # bedrock's user guide and the workflow that publishes it are maintainer-class: bootstrap removes every
   # such path FROM THE MANIFEST, so a child never inherits a book about the template (the base child has
   # no docs pack); the coverage gate it does inherit says it does not apply there
-  [ ! -e docs/book ] && [ ! -f .github/workflows/book.yml ] && [ ! -f MAINTAINING.md ] && [ -f scripts/check_book_coverage.sh ] || return 1
+  [ ! -e docs/book ] && [ ! -f .github/workflows/book.yml ] && [ ! -f MAINTAINING.md ] && [ ! -e maintainer ] && [ ! -e INITIAL_PROMPT.md ] && [ -f scripts/check_book_coverage.sh ] || return 1
   OUT="$(bash scripts/check_book_coverage.sh 2>&1)"; RC=$?
   green && has 'not the template itself'
 }

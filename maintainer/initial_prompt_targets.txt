@@ -1,0 +1,11 @@
+# Global instruction-file targets for INITIAL_PROMPT.md block delivery (data list — mechanism names no harness).
+# One path per line; a leading ~/ expands via $HOME (so tests can point HOME at an isolated scratch home).
+# Pre-creating a target for a harness not yet installed on a host is harmless: when that harness is later
+# installed, its initial-prompt rule is already in place. Only officially documented paths belong here.
+~/.claude/CLAUDE.md
+~/.codex/AGENTS.md
+~/.gemini/GEMINI.md
+~/.config/opencode/AGENTS.md
+~/.pi/agent/AGENTS.md
+~/.kimi-code/AGENTS.md
+# Intentionally omitted until its official global instruction path is verified from docs: DSH

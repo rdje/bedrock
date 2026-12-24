@@ -132,6 +132,36 @@ See "How to transfer" and "Transfer runs BOTH WAYS" below; the mechanical part i
 child's version of an invariant beat bedrock's? Then it comes here, neutralised, with its own
 suite arm — and the child's leaf notes that the fix is owed upstream.
 
+### Set up a new host's auto-loaded initial prompt (once per machine, explicit)
+
+Never wired into `scripts/bootstrap.sh` (which sets up one project) or into `git pull`: writing `~/` global
+agent rules is a **machine-level** decision made once per host by the maintainer (or an agent given that one
+command), never a side effect of creating or updating a project.
+
+On the new machine, with Python 3 and git present, from a git clone of bedrock:
+
+```bash
+git clone https://github.com/rdje/bedrock ~/bedrock   # or pull an existing clone; any clone path works
+python3 ~/bedrock/maintainer/install_host_prompt.py --check
+python3 ~/bedrock/maintainer/install_host_prompt.py
+python3 ~/bedrock/maintainer/install_host_prompt.py --check
+```
+
+- **What it does:** reads target instruction-file paths from the **data** file
+  `maintainer/initial_prompt_targets.txt` (code names no harness; edit the data file per host or to add a
+  new harness once its official global path is verified). Pre-creating a target for a harness not yet
+  installed on that host is harmless — it is already wired if that harness is later installed.
+- **Where the block points:** `<that bedrock clone>/INITIAL_PROMPT.md`, derived at runtime from script
+  location — never a hardcoded mount path. The block is tiny and tells agents to **read** the file, so
+  editing `INITIAL_PROMPT.md` in git reaches every future session on every harness **without** re-running.
+- **Moving the clone later:** re-run the installer once from the new clone path; it replaces only the
+  marked block and leaves surrounding user rules untouched. To point at a different checkout without
+  moving, run `python3 <path>/maintainer/install_host_prompt.py` from that checkout.
+- **Safety:** `--check` is strictly read-only (exit 1 if any target is missing or points elsewhere). Every
+  apply backs up all original files and modes outside the repo before writing and is idempotent. Exact
+  byte-exact rollback: `python3 maintainer/install_host_prompt.py --rollback <backup-dir>` (dry run), add
+  `--yes` to execute — restores original files and deletes only files it created.
+
 ### Run everything
 
 ```bash
@@ -329,7 +359,7 @@ workflow — read from the manifest, so a new maintainer file needs no edit ther
 ## File inventory (the spine)
 
 The authoritative inventory is `.bedrock/manifest` (the `MANIFEST` gate keeps it complete). In
-words: agent entry `AGENTS.md` (canonical; harness adapters come from packs); memory
+words: agent entry `AGENTS.md` (canonical; harness adapters come from packs); host prompt delivery (maintainer-only, stripped from children) `maintainer/`; memory
 `MEMORY_ARCHITECTURE.md`, `MEMORY.md`; task-trees `docs/TASK_TREE.md`, `docs/TASK_TREE_README.md`,
 `docs/tasks/` (+ `TEMPLATE.md`); decisions `docs/decisions/` (+ `INDEX.md`, `TEMPLATE.md`); commit
 `COMMIT.md`; enforcement `DOCTRINE_ENFORCEMENT.md`, `scripts/lib/spine.sh`, `scripts/gate` →

@@ -1,5 +1,27 @@
 # CHANGELOG.md
 
+## 1.1.7 — 2026-12-24 — versioned host installer for initial-prompt auto-loading (maintainer-only)
+
+`BEDROCK-MAINTENANCE-0032` (leaf `BEDROCK-MAINTENANCE.4.11`). Gives the maintainer's master initial prompt
+(`INITIAL_PROMPT.md`, `maintainer` class, added in `0031`) a repeatable, versioned
+setup on any new machine — answering who runs it and when: a human (or an explicitly tasked agent) runs one
+host command once per machine from a bedrock clone, never a project's `bootstrap.sh` and never `git pull`.
+
+- `maintainer/install_host_prompt.py` + data list `maintainer/initial_prompt_targets.txt` (whole `maintainer/`
+  directory class `maintainer` in manifest, stripped by `bootstrap.sh`). Mechanism contains no harness
+  names; `~` expansion honours `HOME`. Master prompt path is computed from the script's own repo location,
+  so the block works at any clone location on any host. Pointer blocks only — editing `INITIAL_PROMPT.md`
+  needs no re-run; re-run after moving the clone. `--check` is read-only; apply backs up originals and modes
+  outside the git checkout and is idempotent; `--rollback <dir> --yes` restores exact original bytes and
+  removes created files.
+- Suite arm `host_prompt_installer_new_machine` covers create on empty/fake `HOME`, non-vacuous `--check`,
+  idempotency, moved-clone re-point and byte-exact rollback. `child_carries_no_book` extended to pin that
+  neither `maintainer/` nor `INITIAL_PROMPT.md` reaches a bootstrapped child (proven also by direct trial).
+
+**For existing children:** nothing to run — `maintainer/` never ships to projects and `bootstrap.sh` removes
+it on new projects. Only `scripts/tests/spine_tests.sh` is a `spine` file and is unaffected in projects that
+customized it. No migration.
+
 ## 1.1.6 — 2026-12-24 — NEUTRALITY also covers machine paths and every entry-point filename
 
 `BEDROCK-MAINTENANCE-0030` (leaf `BEDROCK-MAINTENANCE.4.9`). Maintainer rule: bedrock's services and

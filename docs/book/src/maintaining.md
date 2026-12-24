@@ -51,3 +51,17 @@ not optional: a change to bedrock's CI is verified on GitHub.
 A project that hardens a check sends the improvement back: neutralised, with its own arm, under a
 maintenance leaf. A raw diff between a project's copy and bedrock's is not the trigger, because
 the two are meant to differ; a comparison of *behaviour* on one fixture is.
+
+## Auto-loading the maintainer initial prompt on a new host (maintainer-only tooling)
+
+bedrock's repository root carries `INITIAL_PROMPT.md` (`maintainer` manifest class: version-controlled in
+bedrock, never shipped to children). On a new machine, a maintainer (or an agent given that single command)
+runs `python3 maintainer/install_host_prompt.py` once from a git clone of bedrock — **never** via a project's
+`bootstrap.sh`, which must not edit global home configuration. Targets come from the data file
+`maintainer/initial_prompt_targets.txt` (one path per line; mechanism code names no harness); the installer
+places one small marked block pointing to that clone's `INITIAL_PROMPT.md` in each target file, after
+backing up originals outside the repository. `--check` verifies read-only; `--rollback <backup-dir>` (with
+`--yes` to execute) restores original bytes and removes files it created. Re-run after moving the bedrock
+clone to a different path; editing `INITIAL_PROMPT.md` itself needs no re-run. Suite arm
+`host_prompt_installer_new_machine` proves create, idempotency, check, re-pointing and rollback in an
+isolated `HOME`.

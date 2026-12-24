@@ -1455,10 +1455,48 @@ process.
     (`latest_commit` `BEDROCK-MAINTENANCE-0031`, frontier stays `.4.3.2`). `DOCTRINE_VERSION` unchanged
     (`maintainer`-only file, no child-facing change).
 
+- ID: `BEDROCK-MAINTENANCE.4.11`
+  Status: `done`
+  Goal: make the verified global instruction targets installable on a brand-new machine or host by an
+  explicit, versioned host-level command — mechanism knowing no harness names (target paths are data),
+  master path computed from wherever bedrock is cloned on that host, and nothing auto-run by project
+  `bootstrap.sh` or `git pull` (maintainer question 2026-12-24: how and by whom on a new host).
+  Acceptance: `maintainer/` versioned and class `maintainer` (stripped by bootstrap, suite-pinned);
+  installer `--check` green on real home after real setup; isolated new-host suite arm proves create,
+  idempotency, check, moved-clone re-point and byte-exact rollback under bash 5.3 and 3.2; enforcer green.
+  Verification: see checklist below and Verification Log.
+  Commit: `BEDROCK-MAINTENANCE-0032`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — the six global files on this host were wired by a one-off script
+    sitting untracked outside git (`../sync_initial_prompt.py`) and block text pointed at a fixed
+    `/Volumes/...` mount path hardcoded by that machine's layout — nothing versioned told a future host
+    how to create them or who should run the setup. Measured gap: loose script had no task-tree owner and
+    was not in git (`git ls-files` on it → untracked); no `maintainer/` tooling existed before this leaf
+    (`test -d maintainer` → `rc=1` at HEAD `b9ddc47`).
+  - [x] **ADDRESSED (verified)** — versioned `maintainer/install_host_prompt.py` and data list
+    `maintainer/initial_prompt_targets.txt` under manifest directory row `maintainer/` (`maintainer`
+    class); master path defaults to `<repo>/INITIAL_PROMPT.md` from script location and master is
+    verified git-tracked; `~` expands from `HOME`. Measured on real home after setup (done earlier via
+    fixture-verified syncer): `--check` on real home printed 6 `ok:` lines and `rc=0`. Direct bootstrap
+    trial in scratch copy → `bootstrap rc=0` and child has neither `maintainer/` nor `INITIAL_PROMPT.md`.
+  - [x] **NO REGRESSION** — isolated clone results: `host_prompt_installer_new_machine` → `arms: 1 pass /
+    0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`) under bash 5.3 and under `/bin/bash` 3.2.57; `child_carries_no_book`
+    → `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`); `bedrock_itself_green_in_ci_mode` →
+    `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`); full enforcer with this commit's subject →
+    `=== all doctrines green ===` (`rc=0`), `mdbook build docs/book` → HTML written (`rc=0`).
+  - [x] **LOCKSTEP** — `.bedrock/manifest` `maintainer/` row, `DOCTRINE_VERSION` 1.1.6 → 1.1.7,
+    `CHANGELOG.md` 1.1.7 (for-existing-children note), `MAINTAINING.md` recipe and inventory, Guide
+    `maintaining.md`, `MEMORY.md` (`latest_commit` `BEDROCK-MAINTENANCE-0032`, frontier `.4.3.2`), Commit
+    and Verification Logs. Loose `../sync_initial_prompt.py` and `../initial_prompt_targets.txt` removed
+    once versioned replacement verified so two copies cannot drift.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `BEDROCK-MAINTENANCE.4.11` | `done` | versioned `maintainer/install_host_prompt.py` + data target list for one-command new-host setup (`0032`) |
 | — | `BEDROCK-MAINTENANCE.4.10` | `done` | canonical git-versioned `INITIAL_PROMPT.md` (maintainer class) with impactful, reconciled rules (`0031`) |
 | — | `BEDROCK-MAINTENANCE.4.9` | `done` | `NEUTRALITY` snapshot-pure hardening: dashed/extensionless scripts, user-home and mounted-volume machine paths, missing harness terms as data (1.1.6) |
 | 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
@@ -1528,6 +1566,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 - None.
 
 ## Verification Log
+
+- `2026-12-24` — `.4.11`: direct bootstrap trial → `rc=0` and child has neither `maintainer/` nor `INITIAL_PROMPT.md`; isolated clone suite arms `host_prompt_installer_new_machine` (bash 5.3 and `/bin/bash` 3.2.57), `child_carries_no_book`, `bedrock_itself_green_in_ci_mode` each `1 pass / 0 fail` (`rc=0`). Read-only `install_host_prompt.py --check` on real home → 6 `ok:` lines, `rc=0`. Loose `../sync_initial_prompt.py` and `../initial_prompt_targets.txt` removed after versioned installer verified; rollback backups retained in `../initial_prompt_backups/`.
 
 - `2026-12-24` — `.4.9`: `neutrality_covers_terms_paths_scripts` green on new `check_neutrality.sh` under bash 5.3 (`1 pass`, `rc=0`) and `/bin/bash` 3.2 (`1 pass`, `rc=0`); with old script from `HEAD^` → `0 pass / 1 fail` (`rc=1`). Direct staged `check_neutrality.sh` → `NEUTRALITY: OK — 42 spine logic files scanned` (`7` allowed, `rc=0`). Discarded sibling-scan draft never committed (maintainer rule: gate must not depend on host neighbour checkouts or name projects).
 
@@ -1613,6 +1653,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.11` — `BEDROCK-MAINTENANCE-0032`: versioned host installer `maintainer/install_host_prompt.py` and target data list for auto-loading `INITIAL_PROMPT.md` on new machines; `maintainer/` directory class `maintainer`; `DOCTRINE_VERSION` 1.1.6 → 1.1.7
 
 - `2026-12-24` — `.4.10` — `BEDROCK-MAINTENANCE-0031`: version `INITIAL_PROMPT.md` as maintainer-class master initial prompt (impactful phrasing, repo-relative policy names, reconciled quiet-window + peer rules); original untracked `instructions.txt` left untouched
 

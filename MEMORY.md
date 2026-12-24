@@ -6,8 +6,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- next_action: Run `BEDROCK-MAINTENANCE.4.3.2` (atomic isolated trial updates: on-volume trial copy before touching real checkout, hash-verified preservation, no `MEMORY.md` boilerplate rewrite, AFTER-config gate, sidecar review leaf not auto-`done`), then `.4.3.3` (`.doctrine/code_paths.txt` collision). Master initial prompt is now versioned at `INITIAL_PROMPT.md` (`maintainer` class). North star: `docs/decisions/decision_fleet_north_star.md`. Guide: <https://rdje.github.io/bedrock/>.
+- next_action: Run `BEDROCK-MAINTENANCE.4.3.2` (atomic isolated trial updates: on-volume trial copy before touching real checkout, hash-verified preservation, no `MEMORY.md` boilerplate rewrite, AFTER-config gate, sidecar review leaf not auto-`done`), then `.4.3.3` (`.doctrine/code_paths.txt` collision). Master initial prompt `INITIAL_PROMPT.md` and new-host installer `maintainer/install_host_prompt.py` are versioned (`maintainer` class). North star: `docs/decisions/decision_fleet_north_star.md`. Guide: <https://rdje.github.io/bedrock/>.
 - active_work_unit: `BEDROCK-MAINTENANCE` → frontier leaf `BEDROCK-MAINTENANCE.4.3.2` (`pending`).
-- latest_commit: `BEDROCK-MAINTENANCE-0031`.
+- latest_commit: `BEDROCK-MAINTENANCE-0032`.
 - in_flight_uncommitted: none.
 - blockers: none.
