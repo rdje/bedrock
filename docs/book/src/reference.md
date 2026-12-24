@@ -72,7 +72,7 @@ accept `--self-test`. `scripts/check_doctrines.project.sh` is yours.
 | --- | --- |
 | spine (bedrock's; updated when you never modified them) | `AGENTS.md`, `COMMIT.md`, `DOCTRINE_ENFORCEMENT.md`, `MEMORY_ARCHITECTURE.md`, `LICENSE`, `NOTICE`, `docs/TASK_TREE_README.md`, `docs/tasks/TEMPLATE.md`, `docs/decisions/TEMPLATE.md`, `docs/REPOSITORY_SETTINGS.md`, `.doctrine/README.md`, `.doctrine/neutrality_*`, `.githooks/`, `.github/workflows/doctrines.yml`, `scripts/` (except the project slot), `knowledge-map/scripts/`, `migrations/`, `.bedrock/manifest`, `DOCTRINE_VERSION` |
 | seed (yours from creation; never touched again) | `TOOLBOX.md`, `README_POLICY.md`, `VISIBILITY.md`, `docs/TASK_TREE.md`, `.gitignore`, `.doctrine/config`, `.doctrine/docs_paths.txt`, `.doctrine/evidence_tokens.txt`, `.doctrine/commands`, `.doctrine/agent_identities`, `.doctrine/handoff_ignore`, `.doctrine/harness_adapters`, a pack's starter files |
-| project (yours) | `README.md`, `ROADMAP.md`, `MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`, `KNOWLEDGE_MAP.md`, `knowledge-map/subsystems.md`, `scripts/check_doctrines.project.sh`, `docs/tasks/*.md`, `docs/decisions/INDEX.md` and your records, `.bedrock/project`, harness adapter files |
+| project (yours) | `README.md`, `ROADMAP.md`, `MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`, `KNOWLEDGE_MAP.md`, `knowledge-map/subsystems.md`, `scripts/check_doctrines.project.sh`, `docs/tasks/*.md`, `docs/decisions/INDEX.md` and your records, `.bedrock/project`, harness adapter files |
 | maintainer (bedrock-only, never in a project) | `MAINTAINING.md`, bedrock's trees and decision records, `docs/reviews/`, this guide, `.github/workflows/book.yml` |
 | pack (opt-in) | `packs/lang/rust`, `packs/docs/mdbook`, `packs/harness/*` |
 

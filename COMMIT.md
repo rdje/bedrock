@@ -32,12 +32,12 @@ Pure documentation edits (Markdown, text, licence files, images, or paths declar
 ## Tracked files to keep in lockstep
 
 - `README.md` — objective, layout, standard commands. Update when any of those change.
-- `LIVE_STATUS.md` — the authoritative live progress tracker. Rows use only `Done`,
-  `Mostly Done`, `In Progress`, `Not Started`. Review before every commit; summarize the
-  snapshot in the completion message and state whether the task changed it.
 - `MEMORY.md` — the bounded layer-A resume pointer. Overwrite the "current state" block.
-- `CHANGELOG.md` — changelog-style summary of completed work + validation.
-- `DEV_NOTES.md` — detailed technical notes: root cause, implementation, validation.
+- `CHANGELOG.md` — release history when the project keeps a changelog (and always for spine
+  versions). Never a per-slice prose summary duplicating the owning task leaf and `git log`;
+  a project may delete or not keep one (`git log` + task trees carry exact history).
+- `DEV_NOTES.md` — detailed technical notes: root cause, implementation, validation. Update
+  when a slice teaches something worth recording — never as a ceremonial per-commit touch.
 - `docs/decisions/` — add/supersede a decision record (+ its INDEX entry) when a durable
   cross-cutting fact/decision was established.
 - the declared docs surface (`scripts/run docs`, e.g. the mdBook pack's `docs/book/`) — update
@@ -56,10 +56,12 @@ Pure documentation edits (Markdown, text, licence files, images, or paths declar
    live in `.doctrine/commands`; a language pack declares its own — for Rust, fmt, clippy with
    warnings denied, and the tests). Strict lint must pass. Capture results with
    `scripts/evidence -- <command>` when you want a line CI can re-run.
-3. Update every relevant tracked doc (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
-   `LIVE_STATUS.md`, `README.md`, the owning `docs/tasks/<TREE>.md` — its leaf gains this
-   commit's row and evidence — `docs/decisions/`, the docs surface as applicable). Treat
-   markdown sync as systematic, not optional.
+3. Update the relevant tracked docs (`MEMORY.md` as required by `RESUME-POINTER`, `README.md`
+   when its contract changes, `CHANGELOG.md` when the project keeps one, `DEV_NOTES.md` when
+   lessons arise, the owning `docs/tasks/<TREE>.md` — its leaf gains this commit's row and
+   evidence — `docs/decisions/` when a durable fact/decision is set, the docs surface as
+   applicable). Syncing the docs that genuinely changed is systematic; touching a file just
+   to satisfy a checklist is the duplicate-state anti-pattern.
 4. Write a concise message to `git_message_brief.txt`.
 5. Stage only the intended tracked files (`git add <files>`).
 6. Commit: `git commit -F git_message_brief.txt` (the pre-commit hook runs the doctrine
@@ -71,7 +73,7 @@ Pure documentation edits (Markdown, text, licence files, images, or paths declar
    - `wc -c git_message_brief.txt` must be `0`,
    - `git status --short` shows only the expected state.
 9. In the completion message, report: the commit ID, the exact commit message, the tracked
-   files in the commit, the current `LIVE_STATUS.md` snapshot, and whether it changed.
+   files in the commit, and the next frontier / action (`MEMORY.md`).
 
 ## Pre-commit safety rules
 

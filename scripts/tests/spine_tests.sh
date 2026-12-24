@@ -59,6 +59,7 @@ exception_trailer_honoured              req    BK-08
 subdir_markdown_not_a_leaf              req    BK-15
 spine_docs_deleted                      req    BK-13
 claim_verification_shipped_and_required req    NT-14
+live_status_not_seeded_or_required        req    NT-14
 child_without_claude_md_passes          req    NT-08
 project_slot_not_executable             req    BK-14
 git_failure_refused                     req    BK-17
@@ -395,6 +396,18 @@ arm_subdir_markdown_not_a_leaf() {
 arm_spine_docs_deleted() {
   git rm -q MEMORY_ARCHITECTURE.md AGENTS.md DOCTRINE_ENFORCEMENT.md TOOLBOX.md COMMIT.md
   gate; refused_by 'MEMORY-ARCH'
+}
+arm_live_status_not_seeded_or_required() {
+  # new children neither receive nor are told to maintain a status table duplicating MEMORY.md + trees;
+  # a project-owned LIVE_STATUS.md is never touched by the updater
+  [ ! -e LIVE_STATUS.md ] || return 1
+  ! grep -q 'LIVE_STATUS\.md' COMMIT.md || return 1
+  printf '# local status table\n\nkeep me byte-identical\n' > LIVE_STATUS.md
+  git add LIVE_STATUS.md && git -c core.hooksPath=/dev/null commit -qm 'DEMO-STATUS-0001: project-owned legacy status table' >/dev/null 2>&1 || return 1
+  before="$(shasum -a 256 LIVE_STATUS.md 2>/dev/null || sha256sum LIVE_STATUS.md)"
+  ./scripts/update_scaffold.sh "$SRC_REPO" > "$T/.update.log" 2>&1 || return 1
+  after="$(shasum -a 256 LIVE_STATUS.md 2>/dev/null || sha256sum LIVE_STATUS.md)"
+  [ "$before" = "$after" ]
 }
 arm_claim_verification_shipped_and_required() {
   # the policy a first prompt names by repo-relative name is inside the project at bootstrap, required by

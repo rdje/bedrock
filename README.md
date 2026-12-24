@@ -27,7 +27,7 @@ Cursor, a custom runner — or a human, identically.
 | `KNOWLEDGE_MAP.md` + `knowledge-map/` | a derived, drift-proof orientation map |
 | `.githooks/` + `.github/workflows/` | the E3 (hook) + E4 (CI) enforcement layers |
 | `scripts/gate` · `scripts/run <verb>` · `scripts/handoff` | the enforcer; the project's declared commands; the session-end check |
-| `MEMORY.md` · `CHANGELOG.md` · `DEV_NOTES.md` · `LIVE_STATUS.md` | the seeded live-docs |
+| `MEMORY.md` · `CHANGELOG.md` · `DEV_NOTES.md` | the seeded resume pointer and notes files |
 | `ROADMAP.md` | **the one file you replace** — your project's roadmap |
 | `packs/` | opt-in: `lang/rust`, `docs/mdbook`, harness adapters (`claude`, `gemini`, `cursor`, `copilot`, `windsurf`) — see `packs/README.md` |
 

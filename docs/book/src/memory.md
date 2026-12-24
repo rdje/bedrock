@@ -88,11 +88,16 @@ from what is staged, and the `KNOWLEDGE-MAP` gate refuses a map that does not ma
 | `README.md` | the landing page; kept short by the `README-STABILITY` gate (`README_POLICY.md` says what belongs there) |
 | `CLAIM_VERIFICATION.md` | the standard for what "checked" means before a number is published (re-derive, falsify, durability — three different legs) |
 | `ROADMAP.md` | the direction; each lane becomes one or more trees |
-| `LIVE_STATUS.md` | a table of areas and their state: Done, Mostly Done, In Progress, Not Started |
 | `CHANGELOG.md` | what each version changed |
 | `DEV_NOTES.md` | technical notes and dated lessons |
 | `TOOLBOX.md` | the tools-first rule, and your project's own diagnostic tools |
 | `VISIBILITY.md` | the declared posture, public or private, and what it implies |
+
+Projects created before 1.1.5 may still carry a `LIVE_STATUS.md`. Since 1.1.5 it is not seeded and not
+part of `COMMIT.md` lockstep: its content duplicated `MEMORY.md` and the task trees, no gate read it, and
+bedrock's own copy stayed stale. Existing copies are never deleted or touched by the updater — keep it or
+delete it locally. Likewise a product `CHANGELOG.md` is for releases when a project keeps one; exact
+per-slice history already lives in task trees and `git log`.
 
 Caps belong on whole-read views (`MEMORY.md`, `README.md`), never on canonical stores that grow by scope:
 `docs/tasks/` and a project's book have no byte, file-count or line ceilings (see `MEMORY_ARCHITECTURE.md` §3

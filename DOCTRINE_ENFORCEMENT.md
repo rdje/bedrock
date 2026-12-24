@@ -91,5 +91,5 @@ three are the discipline the template asks for and review enforces:
 - [ ] **FIX** — the change, made at the lowest-risk level that actually works.
 - [ ] **ADDRESSED (verified)** — measured before→after (the global metric where one exists).
 - [ ] **NO REGRESSION** — the guard set stays green; state how you proved it.
-- [ ] **LOCKSTEP** — live docs (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
-  `LIVE_STATUS.md`), the book, and any trackers updated in the SAME commit.
+- [ ] **LOCKSTEP** — relevant live docs (`MEMORY.md` as required, and `CHANGELOG.md` / `DEV_NOTES.md`
+  where applicable), the book, and any trackers updated in the SAME commit.

@@ -99,7 +99,7 @@ MEMORY.md            the resume pointer: what is next
 ROADMAP.md           the one file you replace with your own roadmap
 README.md            your landing page (kept short by a gate)
 COMMIT.md  DOCTRINE_ENFORCEMENT.md  MEMORY_ARCHITECTURE.md  TOOLBOX.md  VISIBILITY.md
-CHANGELOG.md  DEV_NOTES.md  LIVE_STATUS.md        the live documents, reset for your project
+CHANGELOG.md  DEV_NOTES.md        the seeded notes files, reset for your project
 docs/tasks/          task trees; BOOTSTRAP.md records this setup
 docs/decisions/      decision records and their index
 scripts/             gate, run, evidence, handoff, the checks, the updater

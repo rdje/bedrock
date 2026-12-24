@@ -323,7 +323,7 @@ words: agent entry `AGENTS.md` (canonical; harness adapters come from packs); me
 `scripts/check_doctrines.sh` + `scripts/check_*.sh`, `scripts/check_doctrines.project.sh` (project
 slot), `scripts/tests/spine_tests.sh`, `.githooks/`, `.github/workflows/doctrines.yml`, `.doctrine/`;
 tools-first `TOOLBOX.md`; knowledge map `KNOWLEDGE_MAP.md` (derived), `knowledge-map/`; live docs
-`CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`; posture `VISIBILITY.md`; settings
+`CHANGELOG.md`, `DEV_NOTES.md`; posture `VISIBILITY.md`; settings
 `docs/REPOSITORY_SETTINGS.md`; licence `LICENSE`, `NOTICE`; entry points `scripts/run`,
 `scripts/evidence`, `scripts/handoff`, `scripts/bootstrap.sh`, `scripts/new_project.sh`,
 `scripts/update_scaffold.sh`; versioning `DOCTRINE_VERSION`, `.bedrock/manifest`, `migrations/`;

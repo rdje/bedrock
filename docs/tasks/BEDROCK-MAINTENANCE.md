@@ -1008,7 +1008,7 @@ process.
 - ID: `BEDROCK-MAINTENANCE.4.4`
   Status: `active`
   Goal: artifact cleanup cadence and bedrock living by its own rules (and refining rules that do not earn
-  their keep). Children: `.4.4.1` (done), `.4.4.2` (pending), `.4.4.3` (done), `.4.4.4` (pending).
+  their keep). Children: `.4.4.1` (done), `.4.4.2` (pending), `.4.4.3` (done), `.4.4.4` (done).
 
 - ID: `BEDROCK-MAINTENANCE.4.4.1`
   Status: `done`
@@ -1106,7 +1106,7 @@ process.
      required by BK-06 `.doctrine/` seam repair rules — check `config` edit rules first).
 
 - ID: `BEDROCK-MAINTENANCE.4.4.4`
-  Status: `pending`
+  Status: `done`
   Goal: retire `LIVE_STATUS.md` from bedrock's `COMMIT.md` lockstep and `bootstrap.sh` seed (and from
   `DOCTRINE_ENFORCEMENT.md` LOCKSTEP and Guide mentions as a required surface), and remove bedrock's own
   tracked placeholder `LIVE_STATUS.md`, while leaving existing children's `LIVE_STATUS.md` untouched
@@ -1146,10 +1146,39 @@ process.
     genuinely consumed by `update_scaffold.sh` users and Guide). For product children: stop seeding
     `LIVE_STATUS.md` in `bootstrap.sh`; `COMMIT.md` mentions `CHANGELOG.md` only as the release-history
     home if the project keeps one (never a mandatory per-slice narration — anvil/fsmgen evidence).
-  Acceptance (planned): grep of `scripts/`, `COMMIT.md`, `DOCTRINE_ENFORCEMENT.md`, Guide and suite shows
-  no remaining requirement or seed of `LIVE_STATUS.md`; fresh `bootstrap.sh` child has no `LIVE_STATUS.md`
-  and passes gate/first commit; an existing project file at `LIVE_STATUS.md` is never deleted by updater;
-  suite arms adjusted and green.
+  Verification: see checklist below and Verification Log for `2026-12-24`.
+  Commit: `BEDROCK-MAINTENANCE-0028`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — before the change `git grep -c -i live_status` on the pre-slice tree
+    matched `COMMIT.md`, `DOCTRINE_ENFORCEMENT.md` and `scripts/bootstrap.sh` (seed at `:211`), and after
+    removal `grep -c -i live_status COMMIT.md DOCTRINE_ENFORCEMENT.md scripts/bootstrap.sh` gives
+    `0` / `0` / `0` (`rc=1`). Before removal, no script read `LIVE_STATUS.md` — only bootstrap wrote it,
+    so it had zero executable consumers. In bedrock itself it stayed
+    the unbootstrapped template placeholder for months with gate green. Sibling history: `LIVE_STATUS.md`
+    deleted in 0 repos (`git log --diff-filter=D`), never tracked in 9; status *journals* deleted in
+    `pgen` (`dac7c25f6`, 94.7% dated changelog) and `fsmgen` (`0048`, `0049`), changelogs deleted in
+    `anvil` (0053) and `fsmgen` (0047).
+  - [x] **ADDRESSED (verified)** — removed the bootstrap seed block, `LIVE_STATUS.md` manifest `project`
+    row and bedrock's own `LIVE_STATUS.md` (`git rm`), cleaned `COMMIT.md` (plus `CHANGELOG.md` release-only
+    framing and `DEV_NOTES.md` non-ceremonial wording), `DOCTRINE_ENFORCEMENT.md`, `README.md`,
+    `MAINTAINING.md` and 4 Guide chapters, and added a Guide note that pre-1.1.5 copies are untouched.
+    `git grep -n -i live_status` over `COMMIT.md DOCTRINE_ENFORCEMENT.md scripts/` → **0** hits. New arm
+    `live_status_not_seeded_or_required` (fresh child has none, `COMMIT.md` clean, a pre-existing project
+    `LIVE_STATUS.md` is SHA-256 unchanged after updater) → `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)`
+    (`rc=0`) under bash 5.3.15 and `/bin/bash` 3.2.57.
+  - [x] **NO REGRESSION** — focused arms in isolated clone all `rc=0` with `1 pass` each:
+    `bootstrap_first_commit_as_printed` and `bootstrap_identity_and_history_reset` (bootstrap first commit
+    through hooks still green without `LIVE_STATUS.md`), plus both runs above; message-free checks →
+    `BOOK-COVERAGE: OK` (`rc=0`), `README-STABILITY: OK` (88/300 lines, 5132/16384 bytes), `MANIFEST: OK`
+    (97 entries), `TABLE-ARITY-RATCHET: ok`, `LIVE-DOC-CURRENCY: ok`; `mdbook build docs/book` →
+    `HTML book written`; full enforcer with this commit's subject → `=== all doctrines green ===` (`rc=0`).
+  - [x] **FIX** — `scripts/bootstrap.sh`, `COMMIT.md`, `DOCTRINE_ENFORCEMENT.md`, `.bedrock/manifest`,
+    Guide `bootstrap.md`/`getting-started.md`/`memory.md`/`reference.md`, suite arm.
+  - [x] **LOCKSTEP** — `DOCTRINE_VERSION` 1.1.4 → 1.1.5, `CHANGELOG.md` 1.1.5 (for-existing-children note),
+    `README.md`, `MAINTAINING.md`, this tree (`.4.4.4` evidence, `.4.8` bootstrap UX leaf added, frontier,
+    Commit/Verification Logs), `MEMORY.md` (`latest_commit` `BEDROCK-MAINTENANCE-0028`, frontier `.4.3.2`).
 
 - ID: `BEDROCK-MAINTENANCE.4.5`
   Status: `pending`
@@ -1252,17 +1281,91 @@ process.
   (3) only when maintainer asks, extend to live sibling peers. Acceptance: offline suite arms green under
   bash 5.3 and `/bin/bash` 3.2 before live phase; live phase evidence recorded with exact commit SHAs.
 
+- ID: `BEDROCK-MAINTENANCE.4.8`
+  Status: `pending`
+  Goal: make project creation run **from start to finish automatically**, prompting the user only when
+  it genuinely needs their input or an irreversible choice (maintainer request 2026-12-24: after
+  answering bootstrap's questions the user is left doing manual last steps like the first commit,
+  replacing ROADMAP.md and creating the first tree, then pushing — drive it all, ask once up front).
+  Measured current state (2026-12-24, after 1.1.5):
+  - `scripts/bootstrap.sh` (direct "Use this template" path and `bootstrap.sh <name> --yes` flag path)
+    leaves everything **staged and uncommitted** and prints a manual `Next:` list (`:367-382`): step
+    `0) Commit the bootstrap itself` (`git commit -F git_message_brief.txt`), step `1) Read VISIBILITY.md`,
+    step `2) Replace ROADMAP.md`, step `3) Create your first task-tree: cp docs/tasks/TEMPLATE.md ...`
+    (also register in `docs/TASK_TREE.md` and point `MEMORY.md` at it). Its seeded `MEMORY.md` (`:280`)
+    says `next_action: replace ROADMAP.md; create your first task-tree...` and `active_work_unit:
+    BOOTSTRAP` whose only leaf is already `done` — a new project starts with **no open frontier leaf**.
+  - `scripts/new_project.sh` already commits the bootstrap (`:114`) and offers push (`:119-120`, also
+    `--push`/`--no-push` flags), and creates a GitHub repo via `gh` or local git init (`:101`). But it
+    duplicates commit logic that direct `bootstrap.sh` leaves manual, and still leaves `ROADMAP.md`
+    placeholder and an all-`done` tree index (Next step `1) ... replace the roadmap with yours`).
+  Design (all neutral — packs supply language specifics, no language/tool named in spine logic):
+  - **One upfront question pass + summary confirmation** (reuse `scripts/lib/setup_questions.sh`):
+    existing name/title/prefix/visibility/packs questions plus (a) optional **one-sentence project
+    objective** (Enter accepts a clearly labelled starter objective to refine in leaf `.1`), and
+    (b) **push preference asked ONCE before any work** (`--push` / `--no-push` flags already exist on
+    `new_project.sh`; add to `bootstrap.sh` when a remote exists or GitHub repo is created via `gh`).
+    Visibility posture is explicitly confirmed in the summary (irreversible once pushed — `VISIBILITY.md`).
+    Interactive prompts ONLY on a TTY; `--yes` never hangs; prompt mid-run only for a genuine missing
+    authority (e.g. `gh` auth needed for requested GitHub repo creation).
+  - **Automatic execution without further prompts:** de-template + packs + `.bedrock/project` + hooks
+    (existing) → write starter `ROADMAP.md` from title + objective (drop-in consumer comments stripped,
+    editable milestones) → seed **one real open starter task-tree** from `docs/tasks/TEMPLATE.md` (or a
+    minimal tree section with open leaf `.1` owning "refine roadmap and first slice", registered in
+    `docs/TASK_TREE.md` and `MEMORY.md` `active_work_unit` frontier — `RESUME-POINTER` happy) → seed
+    `MEMORY.md` pointing at that open frontier → run `scripts/gate` / measure evidence → **commit the
+    bootstrap itself through the hooks** inside `bootstrap.sh` (single shared path; `new_project.sh`
+    stops duplicating commit logic and consumes the same behaviour, or `bootstrap.sh` exposes
+    `--no-commit` for callers that commit themselves — pick one owner of the commit and test it) →
+    clear `git_message_brief.txt` → verify `git status` clean and `scripts/handoff` → `handoff: OK` →
+    push automatically if confirmed upfront (failure to push reported with exact `git push` command,
+    never silently swallowed).
+  - **Keep `BOOTSTRAP.1` done leaf semantics**: it owns the bootstrap commit's evidence as today
+    (`.2.7`); the new starter tree is a separate open tree so `active_work_unit` frontier is an open
+    leaf, satisfying `RESUME-POINTER` without pointing at a `done` leaf. `MEMORY.md` size caps hold.
+  - **More engaging terminal wizard (`new_project.sh` + `bootstrap.sh`, shared `setup_questions.sh`):**
+    maintainer 2026-12-24: uses GitHub's web "Use this template" today (so `bootstrap.sh` direct UX is
+    primary) and *would* create locally via terminal if `new_project.sh`'s UI were more engaging.
+    Measured on 2026-09-30 constraint (`setup_questions.sh` header): plain prompts, **no TUI library**
+    so stock Mac / Linux / CI all behave identically — keep that constraint, improve within it:
+    - Sectioned wizard with one-line context at top (repo destination, `gh` logged-in state and what
+      `new_project.sh` will do: create from GitHub template `gh repo create --template` — already true
+      at `new_project.sh:88` — vs local git init; commit prefix preview e.g. `MYAPP-BOOTSTRAP-0001`).
+    - Shorten the `HARNESS_PACKS` 5-line prose question (`setup_questions.sh` ~line 120) to a one-line
+      question with a short per-option description (titles already in `pack` files); keep defaults on
+      Enter and `none` first-class.
+    - **Editable summary loop** (`setup_summary` today only prints once): numbered fields + `Enter` =
+      create; typing a number re-asks just that field and returns to summary (no restarting from
+      question 1 on one typo). Put **push choice inside that pre-creation summary** (`--push`/`--no-push`
+      flags respected; remove the post-bootstrap `ask_yes_no "Push the first commit..."` at
+      `new_project.sh:119` so after "Create the project now?" nothing asks again).
+    - Stream concise step progress live instead of redirecting all of `bootstrap.sh` to a hidden
+      `.bootstrap.log` and deleting it (`new_project.sh:107-115`): keep a log only on failure (or under
+      `target/`), show the ✓ step lines and measured gate result as they happen, and print the GitHub
+      repo URL / clone path plus the open frontier leaf at the end — no `cp TEMPLATE.md` manual step.
+  - **CI / Guide / suite alignment:** update `README.md` flow text (stay within README-STABILITY caps),
+    Guide `getting-started.md` and `bootstrap.md` (rewrite manual Next transcript from an actual captured
+    run, never hand-invented output!), `AGENTS.md` fresh-copy section (`scripts/bootstrap.sh` now commits
+    itself — update instructions that say "commit with the exact command it prints"!). Suite arms:
+    update `arm_bootstrap_first_commit_as_printed` (which tests the printed manual commit command today!)
+    to assert `bootstrap.sh` made the commit through hooks itself (clean tree, `handoff` OK, open frontier
+    leaf, pointer true), keep `bootstrap_rerun_*` / `bootstrap_dirty_tree_refused` / `bootstrap_bad_names_refused`
+    green, add arm for `--no-push` / push mock and `--no-commit` (if retained) or non-interactive `--yes`
+    end-to-end. `BOOK-COVERAGE` green. Do NOT run real pushes to external GitHub repos in tests — use
+    local bare git remotes (`git init --bare`) in suite scratch to verify push end-to-end safely!
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BEDROCK-MAINTENANCE.4.4.4` | `pending` | retire `LIVE_STATUS.md` from spine lockstep and bootstrap seed (evidence from anvil/fsmgen/pgen retirements) |
-| — | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates (next after `.4.4.4`) |
+| 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
+| — | `BEDROCK-MAINTENANCE.4.4.4` | `done` | `LIVE_STATUS.md` retired from spine lockstep and seed (updater leaves children's copies untouched); `CHANGELOG.md` reframed as release-only (1.1.5) |
 | 2 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
 | 3 | `BEDROCK-MAINTENANCE.4.4.2` | `pending` | bedrock lives by its own rules: `LIVE_STATUS.md` retirement, self-test discovery, `LESSON-PROMOTION` limit, README caps |
 | 4 | `BEDROCK-MAINTENANCE.4.5` | `pending` | read-only fleet doctrine monitor + behavioural differential (promotes what works back to bedrock) |
 | 5 | `BEDROCK-MAINTENANCE.4.6` | `pending` | canonical session/host instructions — end the 356-line copy-paste |
 | 6 | `BEDROCK-MAINTENANCE.4.7` | `pending` | rb-mediated peer-driven upgrades: bedrock sends briefs, each project's peer applies & replies (live part waits for rb service) |
+| 7 | `BEDROCK-MAINTENANCE.4.8` | `pending` | start-to-finish bootstrap: commit through hooks, seed open starter tree/roadmap, one upfront push choice (bare-repo test) |
 | — | `BEDROCK-MAINTENANCE.4.4.1` | `done` | §8 artifact cleanup run and recorded in `docs/ARTIFACT_CLEANUP.md` (10.2 MB of stale `target/` scratch removed, 0 files left in `target/`) |
 | — | `BEDROCK-MAINTENANCE.4.3.1` | `done` | updater base resolved by version number, fixing custom `DOCTRINE_VERSION` prefixes such as `reasonbraid-scaffold 0.6.1` (1.1.3) |
 | — | `BEDROCK-MAINTENANCE.4.3` | `active` | trustworthy BEDROCK → project updates umbrella (`.4.3.1` done, `.4.3.2`–`.4.3.3` open) |
@@ -1405,6 +1508,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.4.4` — `BEDROCK-MAINTENANCE-0028`: retired `LIVE_STATUS.md` from `COMMIT.md` lockstep, `DOCTRINE_ENFORCEMENT.md`, `bootstrap.sh` seed and manifest (kept class-free / updater-untouched for existing children); reframed `CHANGELOG.md` as release-only and `DEV_NOTES.md` as non-ceremonial; logged `.4.8` start-to-finish bootstrap + engaging plain-text wizard; `DOCTRINE_VERSION` 1.1.4 → 1.1.5
 
 - `2026-12-24` — `.4.4.3` — `BEDROCK-MAINTENANCE-0027`: `CLAIM_VERIFICATION.md` shipped as `seed` and required by `MEMORY-ARCH`; containment lifecycle boundary added to `MEMORY_ARCHITECTURE.md` §3 (cap views, never `docs/tasks/` or the book); corrected `CHANGES.md` census recorded; `.4.4.4` opened for `LIVE_STATUS.md` retirement; `DOCTRINE_VERSION` 1.1.3 → 1.1.4
 

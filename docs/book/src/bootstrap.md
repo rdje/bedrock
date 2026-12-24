@@ -100,7 +100,6 @@ Then the documents that carry bedrock's own history are reset to a clean start f
 | `docs/TASK_TREE.md` | the workflow text, then a table with one row: `BOOTSTRAP` |
 | `CHANGELOG.md` | one entry: version 0.1.0, bootstrapped from bedrock |
 | `DEV_NOTES.md` | the introduction and one bootstrap entry |
-| `LIVE_STATUS.md` | three rows: the spine (Done), the roadmap (Not Started), your first milestone |
 
 ### Step 1: install the packs you chose
 

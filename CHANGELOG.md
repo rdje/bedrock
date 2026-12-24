@@ -1,5 +1,30 @@
 # CHANGELOG.md
 
+## 1.1.5 — 2026-12-24 — `LIVE_STATUS.md` retired from the commit workflow and the project seed
+
+`BEDROCK-MAINTENANCE-0028` (leaf `BEDROCK-MAINTENANCE.4.4.4`). Maintainer question + cross-repo evidence:
+`LIVE_STATUS.md` duplicated what `MEMORY.md` (layer A) and `docs/TASK_TREE.md` + each tree's frontier
+already state, **no gate or executable consumer read it**, yet `COMMIT.md` asked for it on every commit —
+and bedrock's own copy stayed the unbootstrapped placeholder for months with every gate green. Cross-repo
+history showed `LIVE_STATUS.md` itself was never tracked in 9 of 16 sibling repos and never deleted via a
+commit in any; the *status journals* that were deleted elsewhere (`LIVE_ACHIEVEMENT_STATUS.md` in `pgen`
+and `fsmgen`, `ROADMAP_STATUS.md` in `fsmgen`) and changelogs (`CHANGES.md` in `anvil` and `fsmgen`) were
+removed for the same cause: a mandatory per-commit projection that grows or drifts with zero unique
+consumer, duplicating task trees and git.
+
+Changes: `bootstrap.sh` no longer seeds `LIVE_STATUS.md`; `COMMIT.md` and `DOCTRINE_ENFORCEMENT.md` drop
+it from lockstep (step 9 now reports `MEMORY.md` next frontier/action). `COMMIT.md` also reframes
+`CHANGELOG.md` as release history when kept — not a per-slice summary duplicating task leaves and git —
+and asks for `DEV_NOTES.md` when lessons arise rather than a ceremonial per-commit touch. Bedrock's own
+`LIVE_STATUS.md` is removed and its `project` manifest row dropped. Guide updated; new suite arm
+`live_status_not_seeded_or_required`.
+
+**For existing children:** run `scripts/update_scaffold.sh <bedrock-url>` to update `COMMIT.md` and
+`DOCTRINE_ENFORCEMENT.md` (fast-forwarded when unmodified, sidecarred when you customized them). Your
+project's `LIVE_STATUS.md`, if you have one, is **not touched or deleted by the updater** — keep it if you
+use it, or `git rm` it yourself; nothing in the gate requires it. No migration. Bedrock itself keeps its
+`CHANGELOG.md` for spine release notes ("for existing children").
+
 ## 1.1.4 — 2026-12-24 — policy files the first prompt names are already inside the project
 
 `BEDROCK-MAINTENANCE-0027` (leaf `BEDROCK-MAINTENANCE.4.4.3`). Maintainer rule (2026-12-24): a project's

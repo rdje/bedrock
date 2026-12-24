@@ -208,19 +208,6 @@ leaf — the \`LESSON-PROMOTION\` doctrine.
 Repo created from the \`bedrock\` template ($source_version) by \`scripts/bootstrap.sh $name\`.
 SEED
 
-cat > LIVE_STATUS.md <<SEED
-# LIVE_STATUS.md — authoritative live progress tracker
-
-Rows use ONLY these four states: **Done · Mostly Done · In Progress · Not Started**.
-Review and update before every commit whenever actual closure or remaining scope changes;
-summarize the snapshot in every commit-workflow completion message.
-
-| Area | Status | Notes |
-| --- | --- | --- |
-| Discipline spine (from bedrock $source_version) | Done | memory architecture · task-trees · commit workflow · doctrine enforcement |
-| Roadmap seeded into task-trees | Not Started | replace \`ROADMAP.md\`, then create your first tree from \`docs/tasks/TEMPLATE.md\` |
-| _(your first milestone)_ | Not Started | — |
-SEED
 echo "✓ de-templated: maintainer files, reviews and decision records removed; live docs reset"
 
 # ── 1) the packs: copy the selected ones in (collisions refused), append their fragments, run their hooks;
