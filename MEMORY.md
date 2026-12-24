@@ -6,8 +6,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- next_action: Run `BEDROCK-MAINTENANCE.4.4.1` (overdue §8 artifact cleanup + `docs/ARTIFACT_CLEANUP.md`), then `BEDROCK-MAINTENANCE.4.3.2` (atomic isolated trial updates). North star: `docs/decisions/decision_fleet_north_star.md` (fleet feedback loop; never cap task trees or book; bedrock lives by its own rules). The Guide is live at <https://rdje.github.io/bedrock/>; new doctrines, entry points, seams, packs or migrations must be named in `docs/book/src/` (`BOOK-COVERAGE`).
-- active_work_unit: `BEDROCK-MAINTENANCE` → frontier leaf `BEDROCK-MAINTENANCE.4.4.1` (`pending`).
-- latest_commit: `BEDROCK-MAINTENANCE-0025`.
+- next_action: Run `BEDROCK-MAINTENANCE.4.3.2` (atomic isolated trial updates: on-volume trial copy before touching real checkout, hash-verified preservation, no `MEMORY.md` boilerplate rewrite, AFTER-config gate, sidecar review leaf not auto-`done`), then `.4.3.3` (`.doctrine/code_paths.txt` collision). North star: `docs/decisions/decision_fleet_north_star.md` (fleet loop; rb peer upgrades `.4.7` wait for maintainer's rb-ready signal + fresh onboarding link). Guide: <https://rdje.github.io/bedrock/>.
+- active_work_unit: `BEDROCK-MAINTENANCE` → frontier leaf `BEDROCK-MAINTENANCE.4.3.2` (`pending`).
+- latest_commit: `BEDROCK-MAINTENANCE-0026`.
 - in_flight_uncommitted: none.
 - blockers: none.

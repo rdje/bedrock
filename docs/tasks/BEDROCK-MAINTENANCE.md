@@ -1006,19 +1006,43 @@ process.
   that file nor bricks the child's commits.
 
 - ID: `BEDROCK-MAINTENANCE.4.4`
-  Status: `pending`
+  Status: `active`
   Goal: artifact cleanup cadence and bedrock living by its own rules (and refining rules that do not earn
-  their keep). Children: `.4.4.1`, `.4.4.2` (both pending).
+  their keep). Children: `.4.4.1` (done), `.4.4.2` (pending).
 
 - ID: `BEDROCK-MAINTENANCE.4.4.1`
-  Status: `pending`
+  Status: `done`
   Goal: run the §8 startup artifact cleanup (no `docs/ARTIFACT_CLEANUP.md` existed at session start), record
-  the date and one-line summary in a tracked maintainer-class record, and check §13 off-volume residue left
-  by suite/probe runs without touching ambiguously shared caches. Scope: remove only 100%-safe untracked
-  scratch (`target/foo`, `target/foo2`, `target/trial`, `target/trial2`, `target/trial3`,
-  `target/doctrine_scratch`, stray `target/*.log`, and this session's `target/probe_base` after its
-  evidence is quoted), never sibling repos or shared caches. Acceptance: cleanup record committed and
-  classified `maintainer` in `.bedrock/manifest`; enforcer green.
+  the date and one-line summary in a tracked maintainer-class record, and check scratch residues without
+  touching ambiguously shared or active temporary directories.
+  Acceptance: cleanup record committed and classified `maintainer` in `.bedrock/manifest`; enforcer green.
+  Verification: see checklist below.
+  Commit: `BEDROCK-MAINTENANCE-0026`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — at session start `cat docs/ARTIFACT_CLEANUP.md` printed
+    `NO CLEANUP FILE` and `git cat-file -e HEAD:docs/ARTIFACT_CLEANUP.md` gives `rc=128` (record missing,
+    cleanup overdue under §8). `du -sk` on the 15 stale gitignored
+    entries (`target/foo`, `foo2`, `trial`, `trial2`, `trial3`, `doctrine_scratch` from pre-`spine_tmp`
+    self-test runs, `debug` + `.rustc_info.json` from an obsolete root Cargo build, and 7 root `.log` files
+    from 2026-09-04) measured `targets=15 total_KiB=10224 bytes=10469376`. Off-volume check in system temp
+    found four `tmp.*` dirs containing `enclosing/.git` (not bedrock's suite shape — left untouched) and a
+    `changes.z` temp dir belonging to an in-flight run (left untouched; it was later removed by its own
+    process). Session's own `target/probe_base`, `target/verify_1`, `target/slice1.patch` and suite logs
+    were removed before this slice.
+  - [x] **ADDRESSED (verified)** — removed the 15 `target/` entries after checking no process referenced
+    them (`no processes referencing trial dirs`); removal summary reported `removing 15 paths with logs=21
+    bins=30` and `remaining files in target/: 0`; before removal `git diff --stat` and `git status --short`
+    were both empty (all 15 untracked and gitignored, 0 tracked paths touched). Record written to
+    `docs/ARTIFACT_CLEANUP.md` and classified `maintainer` in `.bedrock/manifest`; `bash
+    scripts/check_manifest.sh` → `MANIFEST: OK` (`rc=0`).
+  - [x] **NO REGRESSION** — no tracked code, check, doctrine or `.doctrine/` seam changed (no
+    `DOCTRINE_VERSION` bump: maintainer-only change, same rule as `.2.3`); full enforcer on the staged index
+    with this commit's subject → `=== all doctrines green ===` (`rc=0`).
+  - [x] **LOCKSTEP** — `docs/ARTIFACT_CLEANUP.md`, `.bedrock/manifest`, this tree (`.4.4` status, `.4.4.1`
+    evidence, frontier `.4.3.2`), `MEMORY.md` (`latest_commit` `BEDROCK-MAINTENANCE-0026`), `LIVE_STATUS.md`
+    note.
 
 - ID: `BEDROCK-MAINTENANCE.4.4.2`
   Status: `pending`
@@ -1143,13 +1167,13 @@ process.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BEDROCK-MAINTENANCE.4.4.1` | `pending` | §8 artifact cleanup is overdue (`docs/ARTIFACT_CLEANUP.md` absent); fast and unblocks clean slices |
-| 2 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
-| 3 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
-| 4 | `BEDROCK-MAINTENANCE.4.4.2` | `pending` | bedrock lives by its own rules: `LIVE_STATUS.md` retirement, self-test discovery, `LESSON-PROMOTION` limit, README caps |
-| 5 | `BEDROCK-MAINTENANCE.4.5` | `pending` | read-only fleet doctrine monitor + behavioural differential (promotes what works back to bedrock) |
-| 6 | `BEDROCK-MAINTENANCE.4.6` | `pending` | canonical session/host instructions — end the 356-line copy-paste |
-| 7 | `BEDROCK-MAINTENANCE.4.7` | `pending` | rb-mediated peer-driven upgrades: bedrock sends briefs, each project's peer applies & replies (live part waits for rb service) |
+| 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
+| 2 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
+| 3 | `BEDROCK-MAINTENANCE.4.4.2` | `pending` | bedrock lives by its own rules: `LIVE_STATUS.md` retirement, self-test discovery, `LESSON-PROMOTION` limit, README caps |
+| 4 | `BEDROCK-MAINTENANCE.4.5` | `pending` | read-only fleet doctrine monitor + behavioural differential (promotes what works back to bedrock) |
+| 5 | `BEDROCK-MAINTENANCE.4.6` | `pending` | canonical session/host instructions — end the 356-line copy-paste |
+| 6 | `BEDROCK-MAINTENANCE.4.7` | `pending` | rb-mediated peer-driven upgrades: bedrock sends briefs, each project's peer applies & replies (live part waits for rb service) |
+| — | `BEDROCK-MAINTENANCE.4.4.1` | `done` | §8 artifact cleanup run and recorded in `docs/ARTIFACT_CLEANUP.md` (10.2 MB of stale `target/` scratch removed, 0 files left in `target/`) |
 | — | `BEDROCK-MAINTENANCE.4.3.1` | `done` | updater base resolved by version number, fixing custom `DOCTRINE_VERSION` prefixes such as `reasonbraid-scaffold 0.6.1` (1.1.3) |
 | — | `BEDROCK-MAINTENANCE.4.3` | `active` | trustworthy BEDROCK → project updates umbrella (`.4.3.1` done, `.4.3.2`–`.4.3.3` open) |
 | — | `BEDROCK-MAINTENANCE.4.2` | `done` | a refused suite run keeps the work directory its message points at (1.1.2) |
