@@ -1507,10 +1507,55 @@ process.
   Verification: see checklist below.
   Commit: `BEDROCK-MAINTENANCE-0034` (pure documentation commit; `DOCTRINE_VERSION` unchanged)
 
+- ID: `BEDROCK-MAINTENANCE.4.13`
+  Status: `done`
+  Goal: make codebase ↔ mdBook and registry-mirror lockstep mechanically enforced, not remembered —
+  strengthen `BOOK-COVERAGE` from bare name presence to four legs (name presence, per-gate `### <ID>`
+  section in `gates.md`, exact `DOCTRINE_ENFORCEMENT.md` mirror ID and script-path equality, and conscious
+  Guide update or specific `book: unchanged — <reason>` leaf declaration on logic-surface commits).
+  Maintainer directive 2026-12-24: "the codebase and the mdbook shall always be in sync, in lockstep,
+  always !" Admission: Q0 no language/tool/harness named (pure git/awk/sed paths and Markdown parsing;
+  `NEUTRALITY` green); Q1 prevents the measured drift where gate logic changed while its name stayed in
+  the book and mirror rows drifted silently; Q2 zero domain nouns in logic.
+  Acceptance: all four legs enforced with explicit RED and GREEN arms; old check proven blind on
+  renamed-heading case that new Leg 2 refuses; `no_python3_gate_green` and existing
+  `book_coverage_refuses_dropped_doctrine` still pass; `NEUTRALITY` green; full enforcer green.
+  Verification: see checklist below and Verification Log.
+  Commit: `BEDROCK-MAINTENANCE-0035`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — old `scripts/check_book_coverage.sh` checked only that names
+    appeared in concatenated `docs/book/src/*.md`. Measured live before change: `NEUTRALITY` gained
+    machine-path checks and a new script glob while its `DOCTRINE_ENFORCEMENT.md` mirror row still said
+    pre-1.1.6 text; `MEMORY-ARCH` mirror row was a one-line stub — `bash scripts/check_book_coverage.sh`
+    returned `rc=0` throughout. No script referenced `DOCTRINE_ENFORCEMENT.md` for mirror equality
+    (`grep -rn DOCTRINE_ENFORCEMENT scripts/` matched only presence and a comment). Old check was proven
+    blind on a heading-removed tree in the suite arm (`rc=0` on old script vs `rc=1` on new).
+  - [x] **ADDRESSED (verified)** — `scripts/check_book_coverage.sh` now enforces four legs (name presence
+    with unchanged messages; per-gate `### <ID>` non-empty section in `gates.md`; exact mirror ID set and
+    script paths against `DOCTRINE_ENFORCEMENT.md` registry table; message-time logic-surface Guide
+    addition or leaf `book: unchanged — <reason>` ≥25 non-space chars after backtick strip). Pure
+    POSIX awk/sed/sort (`no_python3_gate_green` → `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)`,
+    `rc=0`). New arm `book_lockstep_and_mirror_enforced` covers mirror-path RED, heading RED with old
+    check `rc=0` control, Leg 4 missing/placeholder RED and specific/Guide GREEN →
+    `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`) under bash 5.3 and `/bin/bash` 3.2.57.
+  - [x] **NO REGRESSION** — isolated clone runs: `book_coverage_refuses_dropped_doctrine` →
+    `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`); `no_python3_gate_green` → `arms: 1 pass /
+    0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`); `bedrock_itself_green_in_ci_mode` → `arms: 1 pass /
+    0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`); `bash scripts/check_neutrality.sh` green on index; full
+    enforcer with message below → `=== all doctrines green ===` (`rc=0`); `mdbook build docs/book` green.
+  - [x] **FIX** — four-leg `check_book_coverage.sh`, driver `proves` string, mirror `BOOK-COVERAGE` row,
+    Guide `gates.md`/`commits.md`/`extending.md` sections, suite arm + `ARMS` entry.
+  - [x] **LOCKSTEP** — `DOCTRINE_VERSION` 1.1.7 → 1.1.8, `CHANGELOG.md` 1.1.8 (for-existing-children note),
+    `DOCTRINE_ENFORCEMENT.md`, Guide, this leaf + Commit/Verification Logs, `MEMORY.md`
+    (`latest_commit` `BEDROCK-MAINTENANCE-0035`).
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `BEDROCK-MAINTENANCE.4.13` | `done` | `BOOK-COVERAGE` enforces per-gate sections, registry mirror equality and logic-change Guide lockstep (`1.1.8`, `0035`) |
 | — | `BEDROCK-MAINTENANCE.4.12` | `done` | mdBook and registry mirror brought to full coverage of 1.1.3–1.1.7 and initial-prompt architecture (`0034`) |
 | — | `BEDROCK-MAINTENANCE.4.11` | `done` | versioned `maintainer/install_host_prompt.py` + data target list for one-command new-host setup (`0032`) |
 | — | `BEDROCK-MAINTENANCE.4.10` | `done` | canonical git-versioned `INITIAL_PROMPT.md` (maintainer class) with impactful, reconciled rules (`0031`) |
@@ -1582,6 +1627,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 - None.
 
 ## Verification Log
+
+- `2026-12-24` — `.4.13`: `book_lockstep_and_mirror_enforced` green under bash 5.3 (`rc=0`) and `/bin/bash` 3.2.57 (`rc=0`), including in-arm old-script blind control (`rc=0` old on renamed-heading case where new fails Leg 2). `book_coverage_refuses_dropped_doctrine`, `no_python3_gate_green`, `bedrock_itself_green_in_ci_mode` each `1 pass` (`rc=0`). Two fixture bugs caught by the arm before commit and fixed: old-script control file placed inside repo got committed then removed by checkout (moved to `$T/oldscripts/` with its own `lib/` copy); `base_rev~1` in suite's working-tree snapshot clone was the candidate itself (replaced by `git log -n 2 -- scripts/check_book_coverage.sh | tail -1` to find the last commit actually touching the script before candidate).
 
 - `2026-12-24` — `.4.11`: direct bootstrap trial → `rc=0` and child has neither `maintainer/` nor `INITIAL_PROMPT.md`; isolated clone suite arms `host_prompt_installer_new_machine` (bash 5.3 and `/bin/bash` 3.2.57), `child_carries_no_book`, `bedrock_itself_green_in_ci_mode` each `1 pass / 0 fail` (`rc=0`). Read-only `install_host_prompt.py --check` on real home → 6 `ok:` lines, `rc=0`. Loose `../sync_initial_prompt.py` and `../initial_prompt_targets.txt` removed after versioned installer verified; rollback backups retained in `../initial_prompt_backups/`.
 
@@ -1669,6 +1716,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.13` — `BEDROCK-MAINTENANCE-0035`: `BOOK-COVERAGE` gains per-gate section, registry mirror equality and logic-change Guide lockstep legs; `DOCTRINE_VERSION` 1.1.7 → 1.1.8
 
 - `2026-12-24` — `.4.12` — `BEDROCK-MAINTENANCE-0034`: thorough mdBook and `DOCTRINE_ENFORCEMENT.md` sync for 1.1.3–1.1.7 and `INITIAL_PROMPT.md` / host installer / north star / peer upgrade status (built vs planned explicit); fixed mangled `gates.md` wording and `reference.md` ownership rows (docs only, version unchanged)
 

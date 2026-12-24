@@ -1,5 +1,38 @@
 # CHANGELOG.md
 
+## 1.1.8 — 2026-12-24 — BOOK-COVERAGE now enforces lockstep, not just name mentions
+
+`BEDROCK-MAINTENANCE-0035` (leaf `BEDROCK-MAINTENANCE.4.13`). Maintainer rule: codebase and mdBook stay
+in sync and in lockstep, always. The old `BOOK-COVERAGE` only checked that each doctrine, script, seam,
+pack and migration name appeared somewhere in the Guide — so gate behaviour changes and a stale
+`DOCTRINE_ENFORCEMENT.md` mirror passed green (measured: `NEUTRALITY` and `MEMORY-ARCH` mirror rows had
+drifted while `BOOK-COVERAGE` stayed ✅).
+
+It now holds on four legs (still template-only; pure POSIX awk/sed/sort, no python3):
+
+1. **Name presence** (unchanged founding contract and messages).
+2. **Per-gate section** — every registered doctrine (all 18, including `KNOWLEDGE-MAP` and
+   `PROJECT-SPECIFIC`) has its own `### <ID>` heading in `docs/book/src/gates.md` (optional trailing
+   parenthetical allowed) with a non-empty body — a passing mention in another chapter no longer counts.
+3. **Mirror equality** — the `## The enforcer registry` table in `DOCTRINE_ENFORCEMENT.md` must contain
+   exactly the driver-registered IDs (none missing or stale) and each row's script path must equal the
+   script the driver runs.
+4. **Conscious lockstep on logic changes** (message-time: commit-msg hook and per commit in CI) — a
+   change touching non-`.md` files under `scripts/`, `.githooks/`, `.github/workflows/`, `migrations/`,
+   `packs/` or `.doctrine/` must either add lines to a `docs/book/src/` chapter or add a line in its
+   owning leaf `book: unchanged — <specific reason>` (at least 25 non-space characters after stripping
+   backticks; `book: not applicable — ...` accepted). Placeholders like `n/a` fail. `Spine-Exception:` and
+   merge commits follow the ownership convention. An honest reason is explicitly preferred to a dummy
+   Guide edit. Stated honest limit: proves structure, mirror and recorded decision, not prose truth.
+
+Suite arm `book_lockstep_and_mirror_enforced` proves all four RED/GREEN arms and proves the **old** check
+passes a renamed-heading case that the new leg refuses. Driver summary string, `DOCTRINE_ENFORCEMENT.md`
+`BOOK-COVERAGE` row, Guide `gates.md`, `commits.md` and `extending.md` synced in the same commit.
+
+**For existing children:** nothing required — `BOOK-COVERAGE` reports `OK — not the template itself` in
+projects. `scripts/update_scaffold.sh <bedrock-url>` fast-forwards `check_book_coverage.sh` and the driver
+string if unmodified. No migration, no `.doctrine/` config change.
+
 ## 1.1.7 — 2026-12-24 — versioned host installer for initial-prompt auto-loading (maintainer-only)
 
 `BEDROCK-MAINTENANCE-0032` (leaf `BEDROCK-MAINTENANCE.4.11`). Gives the maintainer's master initial prompt

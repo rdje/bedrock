@@ -102,6 +102,17 @@ you can use it in place of the command. `-n <lines>` sets how much of the output
 
 A documentation-only commit may leave the pointer as it is.
 
+## Lockstep with the Guide on logic changes (bedrock itself)
+
+In bedrock itself the `BOOK-COVERAGE` gate refuses a commit that changes logic or configuration files
+(`scripts/`, `.githooks/`, `.github/workflows/`, `migrations/`, `packs/`, `.doctrine/`, excluding `.md`
+files) unless **either** the commit adds lines to the Guide (`docs/book/src/`) **or** its owning leaf
+adds a line `book: unchanged — <specific reason>` (at least 25 characters of real reason). An explicit
+reason beats a token edit to a Markdown page just to satisfy a path check; forgetting to decide fails.
+The declaration is judged by the commit-msg hook and per commit in CI. The same check also refuses a
+registered doctrine that lacks its own `### <ID>` section in `gates.md` or a `DOCTRINE_ENFORCEMENT.md`
+registry row that no longer matches the driver's ID or script path.
+
 ## Trailers
 
 **No agent attribution.** A commit message ends with its own last line. A trailer that credits an

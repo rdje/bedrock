@@ -62,6 +62,7 @@ claim_verification_shipped_and_required req    NT-14
 live_status_not_seeded_or_required        req    NT-14
 neutrality_covers_terms_paths_scripts   req      NT-09
 host_prompt_installer_new_machine       req      HOST
+book_lockstep_and_mirror_enforced         req      BOOK
 child_without_claude_md_passes          req    NT-08
 project_slot_not_executable             req    BK-14
 git_failure_refused                     req    BK-17
@@ -963,6 +964,57 @@ PYARM
   printf '# PRE-EXISTING HOST RULE\nkeep me verbatim\n' > "$T/expected_claude"
   cmp -s "$home/.claude/CLAUDE.md" "$T/expected_claude" || return 1
   [ "$(find "$home" -type f | wc -l | tr -d ' ')" = "1" ]
+}
+arm_book_lockstep_and_mirror_enforced() {
+  # legs 2-4 of BOOK-COVERAGE: dedicated section beats bare mention (old check proven blind), mirror path
+  # mismatch caught, and behaviour-surface commits need Guide addition or specific book declaration
+  git clone -q "$SRC_REPO" "$T/bl" 2>/dev/null || return 1
+  cd "$T/bl" || return 1
+  base_rev="$(git rev-parse HEAD)"
+  mkdir -p "$T/oldscripts/lib" && cp scripts/lib/spine.sh "$T/oldscripts/lib/" || return 1
+  prev_bc_rev="$(git -C "$SUITE_ROOT" log --format=%H -n 2 -- scripts/check_book_coverage.sh | tail -n 1)"
+  git -C "$SUITE_ROOT" show "$prev_bc_rev:scripts/check_book_coverage.sh" > "$T/oldscripts/check_book_coverage.sh" || return 1
+
+  SPINE_BEFORE="$base_rev" SPINE_AFTER="$base_rev" bash scripts/check_book_coverage.sh >/dev/null 2>&1 || return 1
+
+  # Leg 3 RED: mirror script path drifts from driver path
+  git checkout -q --detach "$base_rev" || return 1
+  sed 's|scripts/check_docpaths.sh|scripts/check_wrong_docpaths.sh|' DOCTRINE_ENFORCEMENT.md > .de.tmp && mv .de.tmp DOCTRINE_ENFORCEMENT.md
+  git add -A && git -c core.hooksPath=/dev/null commit -qm 'FIXTURE-BOOK-0001: mirror path drift' || return 1
+  cB="$(git rev-parse HEAD)"; printf '%s\n' 'FIXTURE-BOOK-0001 (leaf LOCKTEST.1): mirror probe' > "$T/msg"
+  OUT="$(SPINE_BEFORE="$cB^" SPINE_AFTER="$cB" SPINE_COMMIT_MSG="$T/msg" bash scripts/check_book_coverage.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -qF 'registry mirror path mismatch for DOCPATH' || return 1
+
+  # Leg 2 RED: heading removed while name still present in other chapters -> new fails, old passes
+  git checkout -q --detach "$base_rev" || return 1
+  sed 's/^### TABLE-ARITY-RATCHET$/### Renamed table gate/' docs/book/src/gates.md > .g.tmp && mv .g.tmp docs/book/src/gates.md
+  printf -- '- ID: `LOCKTEST.1`\n  Status: `pending`\n  Goal: lockstep fixture\n' > docs/tasks/LOCKTEST.md
+  git add -A && git -c core.hooksPath=/dev/null commit -qm 'FIXTURE-BOOK-0002: heading renamed' || return 1
+  cA="$(git rev-parse HEAD)"
+  OUT="$(SPINE_BEFORE="$cA^" SPINE_AFTER="$cA" SPINE_COMMIT_MSG="$T/msg" bash scripts/check_book_coverage.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -qF 'never gives the doctrine `TABLE-ARITY-RATCHET` its own section heading' || return 1
+  OUT="$(SPINE_BEFORE="$cA^" SPINE_AFTER="$cA" SPINE_COMMIT_MSG="$T/msg" bash "$T/oldscripts/check_book_coverage.sh" 2>&1)"; RC=$?
+  [ "$RC" -eq 0 ] || { echo "old check unexpectedly failed on heading case: $OUT"; return 1; }
+
+  # Leg 4 cases on script touch: missing declaration RED, short placeholder RED, specific declaration GREEN, Guide update GREEN
+  for mode in missing placeholder specific guide; do
+    git checkout -q --detach "$base_rev" || return 1
+    printf '\n# fixture comment touch\n' >> scripts/check_docpaths.sh
+    case "$mode" in
+      missing)     printf -- '- ID: `LOCKTEST.1`\n  Status: `pending`\n  Goal: lockstep fixture\n' > docs/tasks/LOCKTEST.md ;;
+      placeholder) printf -- '- ID: `LOCKTEST.1`\n  Status: `pending`\n  Goal: lockstep fixture\n  book: unchanged — n/a\n' > docs/tasks/LOCKTEST.md ;;
+      specific)    printf -- '- ID: `LOCKTEST.1`\n  Status: `pending`\n  Goal: lockstep fixture\n  book: unchanged — internal comment touch on a fixture script, no gate behaviour changed\n' > docs/tasks/LOCKTEST.md ;;
+      guide)       printf -- '- ID: `LOCKTEST.1`\n  Status: `pending`\n  Goal: lockstep fixture\n' > docs/tasks/LOCKTEST.md
+                   printf '\nFixture note on guide behaviour verified by tests.\n' >> docs/book/src/gates.md ;;
+    esac
+    git add -A && git -c core.hooksPath=/dev/null commit -qm "FIXTURE-BOOK-0010: leg4 $mode" || return 1
+    cL="$(git rev-parse HEAD)"
+    OUT="$(SPINE_BEFORE="$cL^" SPINE_AFTER="$cL" SPINE_COMMIT_MSG="$T/msg" bash scripts/check_book_coverage.sh 2>&1)"; RC=$?
+    case "$mode" in
+      missing|placeholder) [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -qF 'book: unchanged' || return 1 ;;
+      specific|guide)      [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -qF 'BOOK-COVERAGE: OK' || { echo "leg4 $mode failed: $OUT"; return 1; } ;;
+    esac
+  done
 }
 arm_child_carries_no_book() {
   # bedrock's user guide and the workflow that publishes it are maintainer-class: bootstrap removes every

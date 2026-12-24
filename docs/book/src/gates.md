@@ -163,8 +163,37 @@ never on which sibling directories sit next to the checkout. In a project it rep
 
 ### BOOK-COVERAGE
 
-In bedrock itself only: this guide names every doctrine, entry-point script, `.doctrine/` seam,
-pack and migration, so none can land undocumented.
+In bedrock itself only: the Guide and the registry mirror stay in lockstep with the codebase, on
+four legs:
+
+1. **Every surface is named** — every registered doctrine, top-level `scripts/` entry point,
+   `.doctrine/` seam, pack and migration appears in `docs/book/src/`.
+2. **Every doctrine has its own section** — a `### <ID>` heading (an optional trailing parenthetical
+   like `(when the subsystem exists)` is fine) in this chapter (`gates.md`) with a non-empty body,
+   so a passing mention elsewhere does not count as gate documentation.
+3. **Registry mirror equality** — the table under `## The enforcer registry` in
+   `DOCTRINE_ENFORCEMENT.md` has exactly the driver-registered IDs and each row's script path equals
+   the script the driver runs; stale rows or path mismatches fail.
+4. **Conscious lockstep on logic changes** — when a commit touches non-Markdown paths under `scripts/`,
+   `.githooks/`, `.github/workflows/`, `migrations/`, `packs/` or `.doctrine/`, it either **adds a line**
+   to a chapter in `docs/book/src/` or **adds** a line in its owning leaf's section declaring why the
+   Guide stays true:
+
+   ```text
+   book: unchanged — internal comment-only touch on a script, no user-facing rule or behaviour changed
+   ```
+
+   The reason after `—` (or `:`) must be specific — **at least 25 non-space characters** after removing
+   backticks; placeholders such as `n/a` fail. Leg 4 is **message-time** (runs in the commit-msg hook and
+   per commit in CI; a pre-commit index run without a message checks legs 1–3 and says so in its `OK`
+   summary). `Spine-Exception: <reason>` and merge commits follow the ownership convention. Pure
+   documentation commits (no trigger paths) are exempt from Leg 4.
+
+*Fix:* add or update the Guide chapter and stage it; add the matching `### <ID>` section or fix the
+mirror row's ID/script path; or add the `book: unchanged — <reason>` line inside the owning leaf.
+
+*Honest limit:* legs 1–4 prove presence, structure, mirror equality and a recorded decision at commit
+time — they cannot prove a prose sentence is true. Review and tests hold truth.
 
 ### RESUME-POINTER
 

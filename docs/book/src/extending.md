@@ -61,3 +61,13 @@ governed change with its own leaf.
 A check that would help any project on day one, in any language, under any harness, belongs in
 bedrock. The recipe for porting it there, and the tests it must come with, is in
 [Maintaining and extending bedrock](maintaining.md).
+
+## In bedrock itself: guide and mirror are gated on every doctrine change
+
+Inside the bedrock template (`MAINTAINING.md` present) `BOOK-COVERAGE` also requires: a dedicated
+`### <ID>` section in `docs/book/src/gates.md` for every ID registered in `DOCTRINES` (including the
+optional `KNOWLEDGE-MAP` and `PROJECT-SPECIFIC` entries), and a matching row in the
+`DOCTRINE_ENFORCEMENT.md` registry table whose third cell is the exact script path the driver runs.
+When your commit changes scripts, hooks, workflows, migrations, packs or `.doctrine/` data rather than
+only documentation, update the relevant Guide chapter in the same commit or record a specific
+`book: unchanged — <reason>` line (at least 25 characters of real reason) in your leaf.
