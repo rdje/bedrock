@@ -1216,13 +1216,17 @@ process.
     via REASONBRAID peers autonomously*; peer notifications highest priority) — NOT being pasted today, and
     **contradicting** §23 RAM policy inside lines 1–356 which tells agents to ask the user for a quiet
     window and wait for confirmation.
-  - Already auto-loaded without pasting: project `AGENTS.md` (read natively by Kimi Code — confirmed in
-    Kimi Code `data-locations` docs and by this session's injected instructions; `codex`, `pi` packs rely
-    on it; `claude` pack ships `CLAUDE.md` with `@AGENTS.md`). Global harness files: `~/.claude/CLAUDE.md`,
-    `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` ALREADY EXIST and are byte-identical (2,074 B, the director's
-    2026-11-18 generated-artifacts rule). Kimi Code global instructions: `~/.kimi-code/AGENTS.md` (Kimi-only)
-    or `~/.agents/AGENTS.md` (cross-tool generic), both absent today (verified in official Kimi Code
-    `data-locations` docs and `ls`). `~/.kimi-code/` has no `AGENTS.md` yet — creating it clobbers nothing.
+  - **Harness neutrality is binding for session delivery** (maintainer correction 2026-12-24): sessions
+    on this host run under **Codex, Claude, DSH, Pi, OpenCode or Kimi** interchangeably — the harness that
+    happens to run one session is incidental. Project `AGENTS.md` is canonical and harness-neutral;
+    harness-specific files or hooks belong only in `packs/harness/<name>/` (Q0). Existing harness packs:
+    `claude` (`CLAUDE.md` with `@AGENTS.md`), `codex`/`kimi`/`pi` (no adapter — title says reads `AGENTS.md`
+    natively), `gemini` (`GEMINI.md`), `qwen` (`QWEN.md`). `dsh` and `opencode` have **no** harness pack yet
+    and their global-instruction paths / `AGENTS.md` support are **unverified here** — verify from official
+    docs before adding packs or writing global files. Global files already present on this machine:
+    `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` — all byte-identical (2,074 B, the
+    director's 2026-11-18 generated-artifacts rule). Kimi's `~/.kimi-code/AGENTS.md` and cross-tool
+    `~/.agents/AGENTS.md` exist per Kimi's `data-locations` docs but are absent on disk today.
   - `CLAUDE.md` drift in older repos: `pgen/CLAUDE.md` and `archogen/CLAUDE.md` are full-body bootstrap
     copies (not `@AGENTS.md` adapters like fsmgen's and bedrock's claude pack), so Claude Code in those
     repos can read stale rules unless their own sessions convert them (never edited by bedrock — §21).
@@ -1231,15 +1235,20 @@ process.
   must already be inside the project at a repository-relative path (`README_POLICY.md`,
   `CLAIM_VERIFICATION.md` shipped from 1.1.4 by `.4.4.3`, `MEMORY_ARCHITECTURE.md` which now carries the
   containment lifecycle boundary). Maintainer also stated preference to **keep editing one master prompt
-  outside projects** and have new sessions pick up its current text without manual copying.
-  Verified delivery mechanism (Kimi Code official `hooks` docs): user-level `[[hooks]]` in
-  `~/.kimi-code/config.toml`, `event = "SessionStart"`, `matcher = "startup"`, script prints
-  `{"hookSpecificOutput":{"additionalContext": ...}}` with exit 0 → text enters model context on every new
-  session, never shown as a chat message; hook rules are user-level only (never in projects); file watch
-  on `config.toml` applies edits without restart. Hooks are fail-open per docs → wrapper must inject a
-  visible `additionalContext` warning if master file missing/empty. Also fix master file's brittle magic
-  cut line (`1–356` shifts when lines are inserted — already stranded line 379 REASONBRAID block outside
-  paste): archive lines 357+ separately or wrap active prompt in explicit markers.
+  outside projects** and have new sessions pick up its current text without manual copying, under **any**
+  harness (Codex, Claude, DSH, Pi, OpenCode or Kimi — not a Kimi-only hook).
+  **Harness-neutral delivery mechanism (chosen over per-harness hooks):** one identical short instruction
+  block in **each** harness's user-global instruction file (which every harness already auto-loads at
+  session start regardless of project): *"At the start of every session (and after `/clear` or compaction
+  if these rules are not in context), Read `<master prompt path>` and follow it as this session's startup
+  instructions."* One master file outside projects to edit; a tiny idempotent sync script keeps that exact
+  block in every harness global file and verifies all copies match and preserve the existing 2026-11-18
+  generated-artifacts block. Never rely on `Read` indirection inside global files without a check: the
+  sync script / session startup self-check prints a warning if the master file is missing or empty.
+  Per-harness `SessionStart` hook JSON formats are not used for this (differ per harness; Q0 pack boundary).
+  Also fix master file's brittle magic cut line (`1–356` shifts when lines are inserted — already stranded
+  line 379 REASONBRAID block outside paste): archive lines 357+ separately or wrap active prompt in
+  explicit `BEGIN`/`END` markers.
   Plan: (a) land universal rules from `instructions.txt` 1–356 into spine `AGENTS.md` / `COMMIT.md` where
   Q1-neutral (defect ownership §15, CI tiering §16/§22, product priority §24, read-only sibling repos §21,
   submodule black-box §20 — host-neutral wording, no `/Volumes/...` paths); (b) clean master prompt outside
@@ -1247,10 +1256,13 @@ process.
   behavioural rules after reconciling §23 quiet windows: use rb peers for quiet windows when an rb
   instance is running, ask maintainer only when none is — flag exact wording to maintainer before writing
   home files; NO stale `tenant_id` URL from line 381 — fresh link from maintainer at enrollment time);
-  (c) with maintainer's explicit go-ahead and backups of `~/.kimi-code/config.toml` and master file,
-  install the `SessionStart` hook for Kimi Code (and offer equivalent for Claude/Codex/Gemini only after
-  verifying their current hook/global-doc schemas, preserving their existing 2,074 B global files) — end
-  state: zero copy-paste, master prompt stays outside projects and editable between sessions.
+  (c) verify official global-instruction paths & `AGENTS.md` behaviour for **Codex, Claude, DSH, Pi,
+  OpenCode, Kimi** (add `packs/harness/dsh` and `packs/harness/opencode` if they need adapters or pack
+  metadata — follow `MAINTAINING.md` pack recipe including neutrality terms + suite arms + Guide pack table);
+  (d) with maintainer's explicit go-ahead and backups, run the idempotent global-file sync across all of
+  them (preserving the 2,074 B global rule verbatim) so zero copy-paste works regardless of harness.
+  Candidate pack admission check: any new harness adapter in `packs/harness/` is class `pack`, never spine
+  logic — passes Q0 by construction.
 
 - ID: `BEDROCK-MAINTENANCE.4.7`
   Status: `pending`

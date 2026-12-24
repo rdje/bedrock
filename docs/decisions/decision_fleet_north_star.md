@@ -104,13 +104,21 @@ promoted into bedrock's `spine` class. Bedrock itself **lives by the same rules 
   every new project**: `README_POLICY.md` and `CLAIM_VERIFICATION.md` (`seed` class, project-owned;
   `CLAIM_VERIFICATION.md` added in 1.1.4 and required by `MEMORY-ARCH`) and `MEMORY_ARCHITECTURE.md` (carries
   the containment lifecycle boundary in §3, so no external containment file is referenced). Universal
-  project rules also belong in `AGENTS.md` / `COMMIT.md`; machine-specific facts (RAM size of one Mac,
-  REASONBRAID behavioral coordination rules) stay out of template `AGENTS.md`. Where a master prompt file
-  lives **outside** projects (so the maintainer can edit one file between sessions without touching 16
-  repositories), Kimi Code delivers it **without copy-paste** via a user-level `SessionStart` hook in
-  `~/.kimi-code/config.toml` (`matcher = "startup"`, stdout JSON `hookSpecificOutput.additionalContext` —
-  verified in official Kimi Code `hooks` docs) that reads the master file and injects its current content
-  into every new session. Because hook execution is fail-open in Kimi Code, the hook script must print a
-  visible `additionalContext` warning if the master file is missing or empty. Changing `instructions.txt`
-  or `~/.kimi-code/config.toml` is outside bedrock and done only with the maintainer's explicit go-ahead
-  (and backed up first).
+  project rules also belong in `AGENTS.md` / `COMMIT.md` (or adapter files pointing at `AGENTS.md` via
+  harness packs); machine-specific facts (RAM size of one Mac, REASONBRAID behavioral coordination
+  rules) stay out of template `AGENTS.md`. Where a master prompt file lives **outside** projects (so the
+  maintainer can edit one file between sessions without touching 16 repositories), delivery must be
+  **harness-neutral**: sessions on this host run under Codex, Claude, DSH, Pi, OpenCode or Kimi
+  interchangeably (maintainer correction 2026-12-24 — never design for whichever harness happens to host
+  the current session). The mechanism is **one identical short instruction block in every harness's
+  user-global instruction file** (auto-loaded at every session start by that harness): *"At session start
+  (and after `/clear` or compaction if these rules are no longer in context), Read `<path to the one
+  master prompt>` and follow it."* A tiny idempotent sync script maintains that identical block across
+  all configured harness global files while preserving existing content (on this machine
+  `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` already exist, byte-identical,
+  holding the 2026-11-18 generated-artifacts rule). Global-file paths for Pi, DSH and OpenCode (and their
+  `AGENTS.md` behaviour) must be **verified from each harness's current official documentation** before
+  any file is written — never guessed. Per-harness `SessionStart` hooks are only optional per-harness
+  adapters under `packs/harness/` (Q0 pack gate), never the primary mechanism. Writing to `instructions.txt`
+  or any `~/.` global file is outside bedrock and done only with the maintainer's explicit go-ahead and
+  backups.
