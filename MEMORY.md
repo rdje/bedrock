@@ -8,6 +8,6 @@
 
 - next_action: Run `BEDROCK-MAINTENANCE.4.3.2` (atomic isolated trial updates: on-volume trial copy before touching real checkout, hash-verified preservation, no `MEMORY.md` boilerplate rewrite, AFTER-config gate, sidecar review leaf not auto-`done`), then `.4.3.3` (`.doctrine/code_paths.txt` collision). North star: `docs/decisions/decision_fleet_north_star.md`. Guide: <https://rdje.github.io/bedrock/>.
 - active_work_unit: `BEDROCK-MAINTENANCE` → frontier leaf `BEDROCK-MAINTENANCE.4.3.2` (`pending`).
-- latest_commit: `BEDROCK-MAINTENANCE-0028`.
+- latest_commit: `BEDROCK-MAINTENANCE-0030`.
 - in_flight_uncommitted: none.
 - blockers: none.

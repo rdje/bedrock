@@ -1,5 +1,25 @@
 # CHANGELOG.md
 
+## 1.1.6 — 2026-12-24 — NEUTRALITY also covers machine paths and every entry-point filename
+
+`BEDROCK-MAINTENANCE-0030` (leaf `BEDROCK-MAINTENANCE.4.9`). Maintainer rule: bedrock's services and
+infrastructure — not just prose — must be project- and harness-neutral, knowing neither specific
+harnesses nor specific projects (mechanism transforms declared data; packs and `.doctrine/` seams hold
+names). `check_neutrality.sh` (template-only gate) previously filtered top-level `scripts/` files by
+`[a-z_]+` (missing extensionless names with dashes or digits) and checked no machine-specific absolute
+paths. It now scans every `scripts/<name>` file (matching `BOOK-COVERAGE`'s entry-point set) and refuses
+hardcoded `home-directory` or `mounted-volume` paths; `.doctrine/neutrality_terms` (data) gains `pi`, `dsh`,
+`opencode`, `deepseek` to match existing harness packs and likely future packs. The check remains a pure
+function of the change snapshot and declared data — never of sibling checkouts on the host. Reviewed
+allow-list entries with reasons cover the two scripts that themselves contain detection regexes
+(`check_docpaths.sh`, `check_neutrality.sh`). New suite arm `neutrality_covers_terms_paths_scripts`
+(RED on the old check, GREEN on the new under bash 5.3 and 3.2). Also aligned session-prompt delivery
+notes on a generic, harness-name-free text syncer driven by a caller-supplied path list.
+
+**For existing children:** nothing changes in a project — `NEUTRALITY` reports `not the template itself`
+there by design. `scripts/update_scaffold.sh <bedrock-url>` will fast-forward `check_neutrality.sh`,
+`.doctrine/neutrality_terms` and `.doctrine/neutrality_allow` if unmodified. No migration.
+
 ## 1.1.5 — 2026-12-24 — `LIVE_STATUS.md` retired from the commit workflow and the project seed
 
 `BEDROCK-MAINTENANCE-0028` (leaf `BEDROCK-MAINTENANCE.4.4.4`). Maintainer question + cross-repo evidence:

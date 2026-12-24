@@ -265,6 +265,14 @@ a fork of one project, which is the failure this repo exists to prevent.
 
 ## Transfer runs BOTH WAYS
 
+> **Services and infrastructure too (maintainer, 2026-12-24):** not just doctrine prose — updater,
+> bootstrap, CI workflows, fleet helpers and messaging coordination must all be project- and
+> harness-neutral. **Mechanism never names a harness or project; it transforms declared data**
+> (packs and `.doctrine/` seams) into actions. `NEUTRALITY` enforces this in the template as a pure
+> function of the snapshot: harness/tool terms in `.doctrine/neutrality_terms` (packs append their own
+> names) and hardcoded `home-directory` or `mounted-volume` paths, over every spine logic file including any
+> top-level script under `scripts/`.
+
 The flow above is the common case, not the only one — and until 2026-07-30 the process had **no
 step for the reverse**, so nothing would have surfaced a spine improvement the reference project
 lacked.

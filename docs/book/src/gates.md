@@ -152,8 +152,12 @@ the new path.
 ### NEUTRALITY
 
 In bedrock itself only: no spine logic file names a language, a build or docs tool, or a
-harness. Terms are in `.doctrine/neutrality_terms`; reviewed exceptions, each with a reason, in
-`.doctrine/neutrality_allow`. In a project it reports `OK — not the template itself`.
+harness (`.doctrine/neutrality_terms`), or hardcodes a machine path (`user-home path..` or `mounted-volume...`).
+Every script or `.sh`/`.yml`/`.yaml` file among `spine` manifest paths (and all hooks) is scanned,
+including extensionless scripts under `scripts/`. The verdict depends only on the change snapshot
+and its declared data — never on which directories sit next to the checkout. Reviewed exceptions,
+each with a reason, are in `.doctrine/neutrality_allow`. In a project it reports
+`OK — not the template itself`.
 
 ### BOOK-COVERAGE
 

@@ -78,8 +78,9 @@ Each one present must point at `AGENTS.md`; an absent one is fine.
 ### `.doctrine/neutrality_terms` and `.doctrine/neutrality_allow`
 
 Used by the `NEUTRALITY` gate in bedrock itself: the words that mark logic as bound to a language
-or harness, and the spine paths allowed to contain them, each with a reason. A project inherits
-them unused.
+or harness, and the spine paths allowed to contain them (or machine paths), each with a reason. Packs
+append their own names here at install so no list in spine code is needed. A project inherits the terms
+unused.
 
 ### `.doctrine/README.md`
 

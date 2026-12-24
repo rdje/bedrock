@@ -1251,7 +1251,7 @@ process.
   explicit `BEGIN`/`END` markers.
   Plan: (a) land universal rules from `instructions.txt` 1–356 into spine `AGENTS.md` / `COMMIT.md` where
   Q1-neutral (defect ownership §15, CI tiering §16/§22, product priority §24, read-only sibling repos §21,
-  submodule black-box §20 — host-neutral wording, no `/Volumes/...` paths); (b) clean master prompt outside
+  submodule black-box §20 — host-neutral wording, no `mounted-volume...` paths); (b) clean master prompt outside
   projects to relative policy references and archive 357+ (preserving useful lines like REASONBRAID
   behavioural rules after reconciling §23 quiet windows: use rb peers for quiet windows when an rb
   instance is running, ask maintainer only when none is — flag exact wording to maintainer before writing
@@ -1259,8 +1259,10 @@ process.
   (c) verify official global-instruction paths & `AGENTS.md` behaviour for **Codex, Claude, DSH, Pi,
   OpenCode, Kimi** (add `packs/harness/dsh` and `packs/harness/opencode` if they need adapters or pack
   metadata — follow `MAINTAINING.md` pack recipe including neutrality terms + suite arms + Guide pack table);
-  (d) with maintainer's explicit go-ahead and backups, run the idempotent global-file sync across all of
-  them (preserving the 2,074 B global rule verbatim) so zero copy-paste works regardless of harness.
+  (d) sync mechanism = **generic text-block syncer over a caller-supplied path list** (code names ZERO
+  harnesses and ZERO projects; data lists target instruction-file paths, maintainer-supplied) — run with
+  maintainer's explicit go-ahead and backups across verified paths (preserving the 2,074 B global rule
+  verbatim) so zero copy-paste works regardless of harness, today or for a future harness.
   Candidate pack admission check: any new harness adapter in `packs/harness/` is class `pack`, never spine
   logic — passes Q0 by construction.
 
@@ -1366,10 +1368,60 @@ process.
     end-to-end. `BOOK-COVERAGE` green. Do NOT run real pushes to external GitHub repos in tests — use
     local bare git remotes (`git init --bare`) in suite scratch to verify push end-to-end safely!
 
+- ID: `BEDROCK-MAINTENANCE.4.9`
+  Status: `done`
+  Goal: harden `NEUTRALITY` so services and infrastructure stay harness- and project-neutral as a pure
+  function of the change snapshot — cover extensionless/dashed entry-point names, hardcoded machine
+  paths and the harness terms missing from `.doctrine/neutrality_terms` — WITHOUT naming projects in
+  spine code or data, and without any environment-dependent sibling-directory scan.
+  Maintainer steering (2026-12-24): bedrock and its services/infrastructure must be project- and
+  harness-neutral/agnostic; the cited harnesses are only today's best-known ones — bedrock itself must
+  not care which harness or project it runs in. Mid-slice correction: a sibling-project noun scan over
+  `../` was designed, then **removed before commit** because it depended on local sibling checkouts
+  (would differ between local machine and GitHub CI) and encoded project names. Principle enforced:
+  **mechanism never names a harness or project; it transforms declared data (packs and `.doctrine/`
+  seams) into actions.** Terms list in `.doctrine/neutrality_terms` is data appended by packs, never
+  logic branching.
+  Acceptance: new arm refuses each new probe on new check and fails on old check; green under bash 5.3
+  and `/bin/bash` 3.2; direct gate green on repository itself.
+  Verification: see checklist below.
+  Commit: `BEDROCK-MAINTENANCE-0030`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — before this slice `check_neutrality.sh` filtered script paths with
+    `^scripts/[a-z_]+$` (missing dashed or digit-containing extensionless entry points like
+    `scripts/run-tools`), had no machine-path check, and `.doctrine/neutrality_terms` lacked `pi`, `dsh`,
+    `opencode`, `deepseek` (measured baseline on 42 spine logic files: 0 matches for each of those 4 and
+    1 `home-directory` match, which is `check_docpaths.sh`'s own detection regex). Measured on the first draft
+    directly: `bash scripts/check_neutrality.sh` → `rc=1` because `check_neutrality.sh` matched its own
+    pattern string (`machine_re` line), and a first arm run had passed vacuously because its
+    `[ -f MAINTAINING.md ]` guard sat before `cd` into the template clone — both caught by tools, fixed
+    before commit (guard moved after `cd`, plus `pwd` equality assertion, and allow-list row for the
+    pattern-owning script itself).
+  - [x] **ADDRESSED (verified)** — `check_neutrality.sh` filter widened to `^scripts/[^/]+$` (same set as
+    `BOOK-COVERAGE` entry points), adds `home-directory`/`mounted-volume` machine-path scan with labelled error,
+    allow-list rows with reasons for `check_docpaths.sh` and `check_neutrality.sh` themselves; 4 harness
+    terms added as data in `.doctrine/neutrality_terms`. Direct staged run → `NEUTRALITY: OK — 42 spine
+    logic files scanned, no language, tool, harness or machine path named (7 allowed with a recorded
+    reason)` (`rc=0`). New suite arm `neutrality_covers_terms_paths_scripts` (asserts inside cloned
+    template after `cd`, includes host sibling-dir independence probe `mkdir $T/acmeproj/.git`) →
+    `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)` (`rc=0`) under bash 5.3 and `/bin/bash` 3.2; with
+    old `check_neutrality.sh` from `HEAD^` swapped in → `0 pass / 1 fail` (`rc=1`).
+  - [x] **NO REGRESSION** — suite arms above and direct `check_neutrality.sh` green (`rc=0`); full
+    enforcer on staged index with this commit's subject → `=== all doctrines green ===` (`rc=0`);
+    `mdbook build docs/book` green (run before commit). Nothing committed from the discarded
+    sibling-scan draft (`git diff` contains no sibling scan).
+  - [x] **LOCKSTEP** — `DOCTRINE_VERSION` 1.1.5 → 1.1.6, `CHANGELOG.md` 1.1.6, `MAINTAINING.md` services
+    & infrastructure neutrality note, Guide `gates.md` and `configuration.md` updated, `.4.6` / north
+    star decision updated to generic path-list text syncer (no harness names in mechanism), `MEMORY.md`
+    (`latest_commit` `BEDROCK-MAINTENANCE-0030`), Commit Log.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `BEDROCK-MAINTENANCE.4.9` | `done` | `NEUTRALITY` snapshot-pure hardening: dashed/extensionless scripts, `home-directory` `mounted-volume` machine paths, missing harness terms as data (1.1.6) |
 | 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
 | — | `BEDROCK-MAINTENANCE.4.4.4` | `done` | `LIVE_STATUS.md` retired from spine lockstep and seed (updater leaves children's copies untouched); `CHANGELOG.md` reframed as release-only (1.1.5) |
 | 2 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
@@ -1437,6 +1489,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 - None.
 
 ## Verification Log
+
+- `2026-12-24` — `.4.9`: `neutrality_covers_terms_paths_scripts` green on new `check_neutrality.sh` under bash 5.3 (`1 pass`, `rc=0`) and `/bin/bash` 3.2 (`1 pass`, `rc=0`); with old script from `HEAD^` → `0 pass / 1 fail` (`rc=1`). Direct staged `check_neutrality.sh` → `NEUTRALITY: OK — 42 spine logic files scanned` (`7` allowed, `rc=0`). Discarded sibling-scan draft never committed (maintainer rule: gate must not depend on host neighbour checkouts or name projects).
 
 - `2026-12-24` — `.4.4.3`: old vs new `check_memory_architecture.sh` on index without `CLAIM_VERIFICATION.md` in isolated clone → old `rc=0` (blind), new `rc=1` (`MEMORY-ARCH: CLAIM_VERIFICATION.md (spine document) is missing`). Focused suite arms (`--only`) in isolated clone → `claim_verification_shipped_and_required` `1 pass` under bash 5.3.15 (`rc=0`) and `/bin/bash` 3.2.57 (`rc=0`); `spine_docs_deleted` and `child_carries_no_book` `1 pass` each under bash 5.3 (`rc=0`).
 
@@ -1520,6 +1574,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.9` — `BEDROCK-MAINTENANCE-0030`: `NEUTRALITY` covers every `scripts/<name>` entry point (`^scripts/[^/]+$`) and hardcoded `home-directory`/`mounted-volume` machine paths; `neutrality_terms` gains `pi`, `dsh`, `opencode`, `deepseek` as data; `DOCTRINE_VERSION` 1.1.5 → 1.1.6
 
 - `2026-12-24` — `.4.4.4` — `BEDROCK-MAINTENANCE-0028`: retired `LIVE_STATUS.md` from `COMMIT.md` lockstep, `DOCTRINE_ENFORCEMENT.md`, `bootstrap.sh` seed and manifest (kept class-free / updater-untouched for existing children); reframed `CHANGELOG.md` as release-only and `DEV_NOTES.md` as non-ceremonial; logged `.4.8` start-to-finish bootstrap + engaging plain-text wizard; `DOCTRINE_VERSION` 1.1.4 → 1.1.5
 

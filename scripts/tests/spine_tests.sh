@@ -60,6 +60,7 @@ subdir_markdown_not_a_leaf              req    BK-15
 spine_docs_deleted                      req    BK-13
 claim_verification_shipped_and_required req    NT-14
 live_status_not_seeded_or_required        req    NT-14
+neutrality_covers_terms_paths_scripts   req      NT-09
 child_without_claude_md_passes          req    NT-08
 project_slot_not_executable             req    BK-14
 git_failure_refused                     req    BK-17
@@ -396,6 +397,34 @@ arm_subdir_markdown_not_a_leaf() {
 arm_spine_docs_deleted() {
   git rm -q MEMORY_ARCHITECTURE.md AGENTS.md DOCTRINE_ENFORCEMENT.md TOOLBOX.md COMMIT.md
   gate; refused_by 'MEMORY-ARCH'
+}
+arm_neutrality_covers_terms_paths_scripts() {
+  # deterministic on the change snapshot: declared terms, hardcoded machine paths and extensionless
+  # entry points are refused by name; clean tree stays green — independent of host sibling dirs
+  git clone -q "$SRC_REPO" "$T/clone" 2>/dev/null || return 1
+  cd "$T/clone" || return 1
+  [ "$(pwd -P)" = "$(cd "$T/clone" && pwd -P)" ] && [ -f MAINTAINING.md ] || return 1
+  mkdir -p "$T/acmeproj/.git"   # a sibling dir on the host must have NO effect on the verdict
+  OUT="$(bash scripts/check_neutrality.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'NEUTRALITY: OK' || { printf '%s\n' "$OUT"; return 1; }
+  printf '\necho opencode >/dev/null\n' >> scripts/gate
+  git add scripts/gate
+  OUT="$(bash scripts/check_neutrality.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'language, tool or harness' || return 1
+  git reset -q HEAD -- scripts/gate && git checkout -q -- scripts/gate || return 1
+  printf '#!/bin/sh\necho dsh >/dev/null\n' > scripts/run-tools
+  printf 'scripts/run-tools                                                      spine       1.1.6\n' >> .bedrock/manifest
+  git add scripts/run-tools .bedrock/manifest
+  OUT="$(bash scripts/check_neutrality.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'scripts/run-tools' || return 1
+  git reset -q HEAD -- scripts/run-tools .bedrock/manifest && rm -f scripts/run-tools && git checkout -q -- .bedrock/manifest || return 1
+  printf '\necho /Volumes/example/x >/dev/null\n' >> scripts/gate
+  git add scripts/gate
+  OUT="$(bash scripts/check_neutrality.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'hardcodes a machine-specific absolute path' || return 1
+  git reset -q HEAD -- scripts/gate && git checkout -q -- scripts/gate || return 1
+  OUT="$(bash scripts/check_neutrality.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'NEUTRALITY: OK'
 }
 arm_live_status_not_seeded_or_required() {
   # new children neither receive nor are told to maintain a status table duplicating MEMORY.md + trees;

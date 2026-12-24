@@ -113,8 +113,10 @@ promoted into bedrock's `spine` class. Bedrock itself **lives by the same rules 
   the current session). The mechanism is **one identical short instruction block in every harness's
   user-global instruction file** (auto-loaded at every session start by that harness): *"At session start
   (and after `/clear` or compaction if these rules are no longer in context), Read `<path to the one
-  master prompt>` and follow it."* A tiny idempotent sync script maintains that identical block across
-  all configured harness global files while preserving existing content (on this machine
+  master prompt>` and follow it."* Delivery infrastructure must itself **know no harness names**:
+  a **generic text-block syncer** takes a caller-supplied data file listing target instruction-file
+  paths and keeps that identical block in each, preserving existing content — adding a harness is a
+  data line, never a code edit. (On this machine
   `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` already exist, byte-identical,
   holding the 2026-11-18 generated-artifacts rule). Global-file paths for Pi, DSH and OpenCode (and their
   `AGENTS.md` behaviour) must be **verified from each harness's current official documentation** before
