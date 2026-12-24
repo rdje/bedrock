@@ -52,6 +52,54 @@ The gate could not evaluate. The run fails so the error is never mistaken for a 
 | CI is red on the Initial commit of a new project | the template copy was not yet bootstrapped when GitHub ran CI | expected once; the bootstrap commit passes |
 | the wizard did not appear | input is not a terminal | run on a terminal, pass flags, or use `--ask` with piped answers |
 
+
+## CI shows failure, but the macOS job never ran — runner capacity vs real failure
+
+Symptom (measured on bedrock on 2026-12-24, run `51630586656`): a `doctrines` run reports `failure`
+overall, while `enforce` and `enforcer-selftest (ubuntu-latest)` are `success` and
+`enforcer-selftest (macos-latest)` shows `cancelled`. Two different causes produce a `cancelled` job —
+do not confuse them:
+
+1. **Superseded by a newer push** — `doctrines.yml` sets `concurrency: group: doctrines-<ref>` with
+   `cancel-in-progress: true`. Pushing a newer commit to the same branch cancels older queued or running
+   jobs within seconds. That is expected on rapid pushes: the tip commit's run is the one that matters.
+2. **Runner never acquired (platform capacity)** — the job sits in queue for a long time (measured twice
+   at almost exactly **15 minutes**, e.g. `15m02s`) and is then cancelled **without ever running a step**.
+   Bash and the test scripts never started — this cannot be a bash-version or script bug.
+
+How to prove which one it is using GitHub's own API — job `id` equals its check-run ID, and the check run
+carries GitHub's verbatim failure annotation even when `gh run view` shows only `cancelled`:
+
+```bash
+# 1) inspect job fields: no runner and zero steps means it never started on any machine
+gh run view <run_id> --json jobs --jq '.jobs[] | "\(.name): \(.conclusion) steps=\(.steps|length) runner=\(.runner_name)"'
+
+# 2) read GitHub's own annotation text for that job's check run (pass the job id):
+gh api repos/<owner>/<repo>/check-runs/<job_id>/annotations --jq '.[] | "\(.annotation_level): \(.message)"'
+```
+
+Measured output for both 15-minute unassigned macOS jobs on 2026-12-24 (`steps=0`, `runner_name=""`,
+`runner_id=0`, labels `["macos-latest"]`):
+
+```text
+failure: The job was not acquired by Runner of type hosted even after multiple attempts
+notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+```
+
+GitHub's public status page reported "All Systems Operational" at the same moment — the status page is
+aggregate and can stay green while one specific runner architecture pool (here `macos-latest` arm64
+hosted runners) is capacity-throttled. The check-run annotations are the authoritative per-job source.
+
+What to do on a capacity cancellation:
+
+- Do **not** debug bash versions or change scripts for a job with `steps=0`. Read annotations first.
+- Check what already verified: `enforce` judges every introduced commit with the real message; Linux
+  `enforcer-selftest` runs the full suite and shellcheck; earlier macOS runs on the same scripts (or a
+  local run on a Mac with `/bin/bash scripts/tests/spine_tests.sh`) prove macOS and stock bash 3.2 behaviour.
+- Keep macOS coverage in CI — BSD tools and stock bash 3.2 catch real portability bugs. Re-run only the
+  failed legs when capacity recovers (`gh run rerun <run_id> --failed`), rather than dropping the leg or
+  pushing repeatedly (each push cancels the previous run's pending macOS leg via concurrency).
+
 ## Bootstrap and upgrade
 
 See the end of [The bootstrap, step by step](bootstrap.md) and of
