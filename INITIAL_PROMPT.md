@@ -116,7 +116,7 @@ Migrating existing off-volume project data: **copy → verify (file counts, byte
 
 ## 14. README Policy — Landing Page Discipline
 
-Obey the in-repo `README_POLICY.md` (shipped with bedrock; if a pre-bedrock project lacks it, adopt a project-owned `README_POLICY.md` copy and its `README-STABILITY` check). `README.md` is a bounded landing page under **both** line and byte caps, not a changelog, roadmap or inventory. Route changing detail to canonical homes. Never raise a cap to fit content — trim or route it; cap increases require an explicit reviewed decision.
+Obey the project's `README_POLICY.md` **where present** (bedrock ships it to new projects). Where it is absent, apply the landing-page principles below directly — never create or copy a policy file mid-task just because this prompt names it. `README.md` is a bounded landing page under **both** line and byte caps, not a changelog, roadmap or inventory. Route changing detail to canonical homes. Never raise a cap to fit content — trim or route it; cap increases require an explicit reviewed decision.
 
 ## 15. Defect Ownership — Own Every Issue to a Verified Fix
 
@@ -135,7 +135,7 @@ Full CI on every slice slows delivery without proportionate benefit. For **ordin
 
 ## 17. Claim Verification — Three Legs Before Publishing a Number
 
-Follow in-repo `CLAIM_VERIFICATION.md` (shipped by bedrock as `seed`; adopt a project-owned copy if absent — never reference another checkout's path). Checking a claim twice the same way does **not** verify it twice. Earn a number with three dimensionally different legs:
+Apply the three legs below and the project's `CLAIM_VERIFICATION.md` **where present at root or linked by `AGENTS.md`** (bedrock ships root `CLAIM_VERIFICATION.md` as `seed` in new projects). Where absent, apply the legs directly — never reference another checkout's path and never add a policy file mid-task to satisfy this prompt. Checking a claim twice the same way does **not** verify it twice. Earn a number with three dimensionally different legs:
 
 1. **Re-derive** — run the command from source and keep the output; match evidence granularity to claim granularity; when a check goes red, attribute it by revert-and-reapply, not by reading.
 2. **Falsify** — name the competing hypothesis and find evidence separating them; prefer an oracle you did not build; make controls go RED on purpose; set-claims ("nothing checks X", "only caller") carry their census command, and raw hit counts are classified before being published as defect counts.
