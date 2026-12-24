@@ -1,5 +1,30 @@
 # CHANGELOG.md
 
+## 1.1.4 — 2026-12-24 — policy files the first prompt names are already inside the project
+
+`BEDROCK-MAINTENANCE-0027` (leaf `BEDROCK-MAINTENANCE.4.4.3`). Maintainer rule (2026-12-24): a project's
+first-prompt instructions should name doctrines/policies by repository-relative names only — never
+project-specific or absolute paths to another checkout — which requires those reference `.md` files to
+already be inside every new project.
+
+- **`CLAIM_VERIFICATION.md`** now ships at the root as a **`seed`** file (0BSD per `NOTICE`, owned and
+  editable by the project; an upgrade seeds it only when absent). Neutralized copy of the proven
+  three-leg claim-verification standard (*re-derive · falsify · durability*, missing legs named on
+  publication); domain-noun count 0 (`grammar|parser|ebnf|systemverilog|corpus|regex|pgen` → 0). `MEMORY-ARCH`
+  now requires `CLAIM_VERIFICATION.md` alongside `README_POLICY.md`, so the policy a prompt names cannot
+  be silently deleted.
+- **Containment lifecycle boundary** added to `MEMORY_ARCHITECTURE.md` §3 (`spine`, shipped to every new
+  project): size caps belong on whole-read views (`MEMORY.md`, `README.md`), never global byte, file-count
+  or line ceilings on `docs/tasks/` or a project's book; bound index fan-out instead and keep sealing
+  voluntary. No external containment file or cross-repository path is referenced.
+- Guide updated (`gates.md`, `memory.md`, `commits.md`). Suite arm `claim_verification_shipped_and_required`
+  checks both bootstrap inheritance + `MEMORY-ARCH` refusal on deletion and seed-on-upgrade restoration.
+
+**For existing children:** run `scripts/update_scaffold.sh <bedrock-url>`. If unmodified, `MEMORY-ARCH` and
+`MEMORY_ARCHITECTURE.md` fast-forward, and `CLAIM_VERIFICATION.md` is seeded once if you don't already have
+one (your own existing `CLAIM_VERIFICATION.md` is never touched). No migration. From then on a commit that
+deletes `CLAIM_VERIFICATION.md` fails `MEMORY-ARCH`.
+
 ## 1.1.3 — 2026-12-24 — the updater finds its base by version number, whatever the label prefix
 
 `BEDROCK-MAINTENANCE-0025` (leaf `BEDROCK-MAINTENANCE.4.3.1`). `update_scaffold.sh` resolved its merge

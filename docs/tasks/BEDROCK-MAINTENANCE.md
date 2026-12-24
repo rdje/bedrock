@@ -1008,7 +1008,7 @@ process.
 - ID: `BEDROCK-MAINTENANCE.4.4`
   Status: `active`
   Goal: artifact cleanup cadence and bedrock living by its own rules (and refining rules that do not earn
-  their keep). Children: `.4.4.1` (done), `.4.4.2` (pending).
+  their keep). Children: `.4.4.1` (done), `.4.4.2` (pending), `.4.4.3` (done), `.4.4.4` (pending).
 
 - ID: `BEDROCK-MAINTENANCE.4.4.1`
   Status: `done`
@@ -1044,21 +1044,52 @@ process.
     evidence, frontier `.4.3.2`), `MEMORY.md` (`latest_commit` `BEDROCK-MAINTENANCE-0026`), `LIVE_STATUS.md`
     note.
 
+- ID: `BEDROCK-MAINTENANCE.4.4.3`
+  Status: `done`
+  Goal: make a first prompt able to reference doctrines/policies by repository-relative names only (no
+  absolute or cross-project paths) by shipping the reference `.md` files inside every new project
+  (maintainer rule 2026-12-24): ship `CLAIM_VERIFICATION.md` as `seed`, require its presence in
+  `MEMORY-ARCH`, and put the containment lifecycle boundary (cap views, never `docs/tasks/` or the book)
+  into `MEMORY_ARCHITECTURE.md` §3.
+  Acceptance: a bootstrapped child carries `CLAIM_VERIFICATION.md` and `MEMORY-ARCH` fails when it is
+  deleted (old `MEMORY-ARCH` proven blind); an upgrade seeds it once when absent; file is domain-noun
+  clean and has no absolute paths; suite arms green.
+  Verification: see checklist below and Verification Log entry for `2026-12-24`.
+  Commit: `BEDROCK-MAINTENANCE-0027`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — before this slice `CLAIM_VERIFICATION.md` did not exist in bedrock
+    or its children (`git cat-file -e HEAD:CLAIM_VERIFICATION.md` → `rc=128`), so an instruction prompt
+    citing it without an absolute path had no file to resolve.
+    Also the containment lifecycle boundary (never cap layer-B trees or the book) lived only in a
+    maintainer-only decision record, not in `MEMORY_ARCHITECTURE.md` shipped to projects. Measured in an
+    isolated clone of the candidate tree with `CLAIM_VERIFICATION.md` removed from the index: old
+    `scripts/check_memory_architecture.sh` (from `HEAD^`) → `old rc=0` (blind), new script → `new rc=1`
+    with stderr `MEMORY-ARCH: CLAIM_VERIFICATION.md (spine document) is missing`.
+  - [x] **ADDRESSED (verified)** — `CLAIM_VERIFICATION.md` shipped as `seed` (`1.1.4` in `.bedrock/manifest`),
+    neutralized from the upstream standard: census `grep -ciE 'grammar|parser|ebnf|systemverilog|corpus|
+    regex|pgen'` → `0` (count printed `0`), zero `/Volumes` or `/Users` strings. `check_memory_architecture.sh`
+    requires it; `MEMORY_ARCHITECTURE.md` §3 states the lifecycle boundary. New suite arm
+    `claim_verification_shipped_and_required` (bootstrap inheritance, `MEMORY-ARCH` exit `1` on deletion,
+    seed-on-upgrade restoration by `update_scaffold.sh`) → `arms: 1 pass / 0 xfail / 0 fail / 0 xpass (of 1)`
+    (`rc=0`) under BOTH bash 5.3.15 and `/bin/bash` 3.2.57. Corrected earlier `CHANGES.md` census miscount
+    in `decision_fleet_north_star.md` (`specforge` tracks `CHANGES.md`; 7 track it, 2 lack both changelogs).
+  - [x] **NO REGRESSION** — focused suite arms in isolated clone `target/v443` all `rc=0` and `1 pass` each:
+    `claim_verification_shipped_and_required` (bash 5.3 and bash 3.2), `spine_docs_deleted`,
+    `child_carries_no_book`; full enforcer on staged index with this commit's subject →
+    `=== all doctrines green ===` (`rc=0`); `mdbook build docs/book` green.
+  - [x] **FIX** — `CLAIM_VERIFICATION.md` added, `scripts/check_memory_architecture.sh` inventory +
+    `MEMORY_ARCHITECTURE.md` §3, Guide `gates.md`/`memory.md`/`commits.md`, suite arm.
+  - [x] **LOCKSTEP** — `DOCTRINE_VERSION` 1.1.3 → 1.1.4, `CHANGELOG.md` 1.1.4 (for-existing-children note),
+    `.bedrock/manifest`, `docs/decisions/decision_fleet_north_star.md`, this tree (`.4.4.3` evidence,
+    `.4.4.2` split, `.4.4.4` opened, frontier, Commit/Verification Logs), `MEMORY.md`, `LIVE_STATUS.md`.
+
 - ID: `BEDROCK-MAINTENANCE.4.4.2`
   Status: `pending`
-  Goal: close the four measured places where bedrock does not live by what it tells projects, and retire
-  `LIVE_STATUS.md` from required spine lockstep if it does not earn its place. Logged 2026-12-24:
-  1. `LIVE_STATUS.md` in bedrock is still the unbootstrapped consumer template (`Roadmap seeded into
-     task-trees | Not Started | drop your roadmap in ROADMAP.md`, `_(your first milestone)_`) although
-     `COMMIT.md` calls it the authoritative tracker reviewed before every commit. Maintainer also noted
-     (2026-12-24) many projects deleted `CHANGES.md`/`CHANGELOG.md` and questioned whether `LIVE_STATUS.md`
-     is pertinent: census showed `CHANGES.md` in 6 repos, `CHANGELOG.md` in 7, neither in 3 (`anvil`,
-     `fsmgen`, `specforge`); `LIVE_STATUS.md` in the 7 `CHANGELOG.md` repos and 9 without; no gate requires
-     either (`MEMORY-ARCH` checks neither). Plan: drop `LIVE_STATUS.md` from `COMMIT.md` / bootstrap seed /
-     `DOCTRINE_ENFORCEMENT.md` LOCKSTEP (leave existing children's files untouched — never delete a
-     `project` file blindly; `LIVE_STATUS.md` is class `project` in manifest, so updater never touches it);
-     keep `CHANGELOG.md` in bedrock for template release notes ("for existing children") and make its
-     seed guidance say product children keep a changelog only if they cut releases.
+  Goal: close the remaining measured places where bedrock does not live by what it tells projects
+  (`LIVE_STATUS.md` retired from spine lockstep by `.4.4.4`). Items logged 2026-12-24:
+  1. (`LIVE_STATUS.md` — moved to leaf `.4.4.4`, including the verified `CHANGES.md` census correction.)
   2. `LESSON-PROMOTION` reports `ok` at `0` new dated lessons in `DEV_NOTES.md` (bedrock's own
      `DEV_NOTES.md` had no entry between 2026-09-04 and 2026-12-24). State its honest limit in header and
      `DOCTRINE_ENFORCEMENT.md` / Guide: it governs lessons *written*, it cannot prove a lesson was learned;
@@ -1073,6 +1104,52 @@ process.
      on its 88-line README although `README_POLICY.md` asks each adopter to set reviewed caps with modest
      headroom. Set reviewed caps for bedrock's own README (in a dedicated governed config commit as
      required by BK-06 `.doctrine/` seam repair rules — check `config` edit rules first).
+
+- ID: `BEDROCK-MAINTENANCE.4.4.4`
+  Status: `pending`
+  Goal: retire `LIVE_STATUS.md` from bedrock's `COMMIT.md` lockstep and `bootstrap.sh` seed (and from
+  `DOCTRINE_ENFORCEMENT.md` LOCKSTEP and Guide mentions as a required surface), and remove bedrock's own
+  tracked placeholder `LIVE_STATUS.md`, while leaving existing children's `LIVE_STATUS.md` untouched
+  (`project` class in manifest — updater never touches or deletes it).
+  Why — verified from sibling git history and decisions on 2026-12-24 (maintainer question):
+  - `LIVE_STATUS.md` is tracked in 7 repos (`archogen`, `bedrock`, `gramorph`, `portweave`, `reasonbraid`,
+    `semulith`, `stitchcad`) and **0** repos have a `git log --diff-filter=D` deletion of a tracked
+    `LIVE_STATUS.md` — the other 9 simply never tracked it. It has **no gate or executable consumer**
+    (`MEMORY-ARCH` never required it), yet `COMMIT.md` made it a review/edit obligation every commit —
+    and bedrock's own copy stayed the unbootstrapped placeholder while all gates passed.
+  - What projects actually deleted were `CHANGES.md` / `CHANGELOG.md` and `LIVE_*_STATUS.md` journals:
+    (a) `anvil` `e0a71bd3` + `docs/decisions/0053-changes-md-retirement.md` (directive 2026-08-08:
+        *"CHANGES.md is replaceable by git log+task-trees"*; file had grown to **2,691,675 B / 49,640 lines /
+        718 entries**, `COMMIT.md` mandated per-commit entries, containment invariant broken: both an
+        indefinitely growing history and a mandatory current read; coverage proven against full
+        `git ls-files` after `.8a`/` .8a2` denominator holes — final uncovered residue 582/5,958 words
+        decomposed to commit-pointers, slugs and ordinary English, all 15 flagged identifiers had live
+        homes; two redundant gates retired, evidence collapsed onto task leaf; retired object kept
+        retrievable via pushed git object + `ARCHIVE-RETRIEVAL` executed digest check). Anvil deliberately
+        left project-neutral template mentions of `CHANGELOG` unedited.
+    (b) `fsmgen` `e8bd8f05a` + `docs/decisions/0047-changes-history-is-task-trees-and-git.md` (2026-08-01:
+        retired `CHANGES.md` at **32,299 lines / 2,696,664 B**; consumer census found 64 tracked
+        references of which only ONE executable — its own policy's test; zero product/build/runtime/
+        book/continuity consumers; reader question already answered better by task node +
+        `git log --grep=<UNIT-ID>`; explicitly *"do not migrate it into a bounded ledger and do not
+        generate a replacement changelog"* — deleting the duplicate beats shrinking the duplicate;
+        exact retired blob recoverable via `git show <sha>:CHANGES.md` under retention contract).
+    (c) Status journals: `pgen` `dac7c25f6` (`LIVE-MEANS-LIVE.1c3`, 2026-07-31, directive *"Live means
+        live, fullstop"* / *"migrate-and-delete"*) deleted `LIVE_ACHIEVEMENT_STATUS.md` at
+        **1,563,641 B / 1,684 lines — 94.7% dated changelog around 14 status rows**, after re-measuring
+        census (452 → 467 IDs, 467/467 reachable elsewhere, 0 orphans) and keeping live status as a
+        gated book page; `fsmgen` `d0c0e1830` (decision `0048`) deleted `LIVE_ACHIEVEMENT_STATUS.md`
+        (955,308 B / 16,618 lines, untouched for 1,784 commits, zero executable consumers) with gates
+        enforcing **absence** of the path and exact retrieval, and `3084d8c7b` (decision `0049`)
+        retired `ROADMAP_STATUS.md` without a replacement status projection.
+  - Bedrock keeps `CHANGELOG.md` for its own template releases (the "for existing children" paragraph is
+    genuinely consumed by `update_scaffold.sh` users and Guide). For product children: stop seeding
+    `LIVE_STATUS.md` in `bootstrap.sh`; `COMMIT.md` mentions `CHANGELOG.md` only as the release-history
+    home if the project keeps one (never a mandatory per-slice narration — anvil/fsmgen evidence).
+  Acceptance (planned): grep of `scripts/`, `COMMIT.md`, `DOCTRINE_ENFORCEMENT.md`, Guide and suite shows
+  no remaining requirement or seed of `LIVE_STATUS.md`; fresh `bootstrap.sh` child has no `LIVE_STATUS.md`
+  and passes gate/first commit; an existing project file at `LIVE_STATUS.md` is never deleted by updater;
+  suite arms adjusted and green.
 
 - ID: `BEDROCK-MAINTENANCE.4.5`
   Status: `pending`
@@ -1120,19 +1197,31 @@ process.
   - `CLAUDE.md` drift in older repos: `pgen/CLAUDE.md` and `archogen/CLAUDE.md` are full-body bootstrap
     copies (not `@AGENTS.md` adapters like fsmgen's and bedrock's claude pack), so Claude Code in those
     repos can read stale rules unless their own sessions convert them (never edited by bedrock — §21).
+  **Maintainer ruling 2026-12-24 (prompt content vs delivery):** the first prompt itself must contain
+  **no project-specific or absolute paths** to doctrines/policies/rules — every policy `.md` it names
+  must already be inside the project at a repository-relative path (`README_POLICY.md`,
+  `CLAIM_VERIFICATION.md` shipped from 1.1.4 by `.4.4.3`, `MEMORY_ARCHITECTURE.md` which now carries the
+  containment lifecycle boundary). Maintainer also stated preference to **keep editing one master prompt
+  outside projects** and have new sessions pick up its current text without manual copying.
+  Verified delivery mechanism (Kimi Code official `hooks` docs): user-level `[[hooks]]` in
+  `~/.kimi-code/config.toml`, `event = "SessionStart"`, `matcher = "startup"`, script prints
+  `{"hookSpecificOutput":{"additionalContext": ...}}` with exit 0 → text enters model context on every new
+  session, never shown as a chat message; hook rules are user-level only (never in projects); file watch
+  on `config.toml` applies edits without restart. Hooks are fail-open per docs → wrapper must inject a
+  visible `additionalContext` warning if master file missing/empty. Also fix master file's brittle magic
+  cut line (`1–356` shifts when lines are inserted — already stranded line 379 REASONBRAID block outside
+  paste): archive lines 357+ separately or wrap active prompt in explicit markers.
   Plan: (a) land universal rules from `instructions.txt` 1–356 into spine `AGENTS.md` / `COMMIT.md` where
-  Q1-neutral and not already present (defect ownership §15, CI tiering §16/§22, product priority §24,
-  read-only sibling repos §21, submodule black-box §20 — adapt wording to be host-neutral, no `/Volumes/...`
-  paths); (b) version canonical host-wide rules as a bedrock `maintainer` file (with a sync script that
-  PRESERVES and incorporates the existing 2026-11-18 generated-artifacts block and reconciles §23 quiet
-  windows with REASONBRAID peer coordination per maintainer's line-379 rule — flag exact precedence to
-  maintainer before activating on home files; line-381's onboarding URL stays OUT — torn-down tenant, fresh link at
-  enrollment time); (c) reduce the manual paste to a ≤5-line session kick
-  (`Resume per AGENTS.md and MEMORY.md; confirm clean tree and frontier, then full PNT.`), printable via a
-  tiny command. External policy sync lines (§14/§17/§18 pointing at `../fsmgen/...` and `../pgen/...`)
-  are dropped: README policy is already repo-local, and any claim-verification adoption is a project-owned
-  copy, never a cross-repo absolute path. Syncing into `~/` global harness files is done only with the
-  maintainer's explicit confirmation of the generated content.
+  Q1-neutral (defect ownership §15, CI tiering §16/§22, product priority §24, read-only sibling repos §21,
+  submodule black-box §20 — host-neutral wording, no `/Volumes/...` paths); (b) clean master prompt outside
+  projects to relative policy references and archive 357+ (preserving useful lines like REASONBRAID
+  behavioural rules after reconciling §23 quiet windows: use rb peers for quiet windows when an rb
+  instance is running, ask maintainer only when none is — flag exact wording to maintainer before writing
+  home files; NO stale `tenant_id` URL from line 381 — fresh link from maintainer at enrollment time);
+  (c) with maintainer's explicit go-ahead and backups of `~/.kimi-code/config.toml` and master file,
+  install the `SessionStart` hook for Kimi Code (and offer equivalent for Claude/Codex/Gemini only after
+  verifying their current hook/global-doc schemas, preserving their existing 2,074 B global files) — end
+  state: zero copy-paste, master prompt stays outside projects and editable between sessions.
 
 - ID: `BEDROCK-MAINTENANCE.4.7`
   Status: `pending`
@@ -1167,7 +1256,8 @@ process.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
+| 1 | `BEDROCK-MAINTENANCE.4.4.4` | `pending` | retire `LIVE_STATUS.md` from spine lockstep and bootstrap seed (evidence from anvil/fsmgen/pgen retirements) |
+| — | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates (next after `.4.4.4`) |
 | 2 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
 | 3 | `BEDROCK-MAINTENANCE.4.4.2` | `pending` | bedrock lives by its own rules: `LIVE_STATUS.md` retirement, self-test discovery, `LESSON-PROMOTION` limit, README caps |
 | 4 | `BEDROCK-MAINTENANCE.4.5` | `pending` | read-only fleet doctrine monitor + behavioural differential (promotes what works back to bedrock) |
@@ -1232,6 +1322,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 - None.
 
 ## Verification Log
+
+- `2026-12-24` — `.4.4.3`: old vs new `check_memory_architecture.sh` on index without `CLAIM_VERIFICATION.md` in isolated clone → old `rc=0` (blind), new `rc=1` (`MEMORY-ARCH: CLAIM_VERIFICATION.md (spine document) is missing`). Focused suite arms (`--only`) in isolated clone → `claim_verification_shipped_and_required` `1 pass` under bash 5.3.15 (`rc=0`) and `/bin/bash` 3.2.57 (`rc=0`); `spine_docs_deleted` and `child_carries_no_book` `1 pass` each under bash 5.3 (`rc=0`).
 
 - `2026-12-24` — `.4.3.1`: before → after on a scratch clone of `reasonbraid` (`reasonbraid-scaffold 0.6.1`, `--plan`, `rc=0`): `base unresolved`, `33 to seed, 0 to update (unmodified), 29 differ` → `base f210a96`, `33 to seed, 4 to update (unmodified), 25 differ`. Revert-and-reapply on `updater_custom_version_prefix_finds_base`: old updater `0 pass / 1 fail` (`rc=1`), fixed updater `1 pass` (`rc=0`). Full suite in an isolated clone of the staged tree under bash 5.3.15 → `arms: 90 pass / 0 xfail / 0 fail / 0 xpass (of 90)` (`rc=0`); under `/bin/bash` 3.2.57 four updater arms (`updater_custom_version_prefix_finds_base`, `updater_never_overwrites_modified`, `updater_self_replaces`, `updater_plan_writes_nothing`) → all `rc=0`. Host note: full suite took ~20 min under host-wide exec contention from parallel sibling jobs (load average ~55, memory ~69% free throughout); run in an isolated on-volume clone so main worktree edits were not blocked.
 
@@ -1313,6 +1405,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.4.3` — `BEDROCK-MAINTENANCE-0027`: `CLAIM_VERIFICATION.md` shipped as `seed` and required by `MEMORY-ARCH`; containment lifecycle boundary added to `MEMORY_ARCHITECTURE.md` §3 (cap views, never `docs/tasks/` or the book); corrected `CHANGES.md` census recorded; `.4.4.4` opened for `LIVE_STATUS.md` retirement; `DOCTRINE_VERSION` 1.1.3 → 1.1.4
 
 - `2026-12-24` — `.4.3.1` — `BEDROCK-MAINTENANCE-0025`: `update_scaffold.sh` finds its merge base by version number (`-G` on last field of `DOCTRINE_VERSION`) instead of full label line, fixing custom prefixes like `reasonbraid-scaffold 0.6.1`; explicit notice when base is unknown; `decision_fleet_north_star.md` + leaves `.4.3`–`.4.7` (incl. rb-mediated peer-driven upgrades); `DOCTRINE_VERSION` 1.1.2 → 1.1.3
 

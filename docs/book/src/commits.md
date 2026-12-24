@@ -67,6 +67,16 @@ Because each loosening was a real hole, measured:
 The honest limit remains: the gate proves you *cited* something a reviewer can re-run, in this
 commit. It cannot prove the output is true.
 
+## Verifying a claim: `CLAIM_VERIFICATION.md`
+
+Citing tool output in a box proves the output was recorded there, not that a number is right. The root
+file `CLAIM_VERIFICATION.md` (shipped as a `seed` file: your project owns and may edit its copy; an
+upgrade seeds it only when absent and `MEMORY-ARCH` requires it to exist) is the standard for turning a
+measurement into a claim someone acts on: three dimensionally different legs — **re-derive** by command
+(matching the granularity of the claim), **falsify** (name the competing hypothesis, prefer an oracle you
+did not build, make controls go RED on purpose), and **durability** (tracked instrument, watched number) —
+plus the publishing rule that a missing leg is named, never hidden.
+
 ## `scripts/evidence`
 
 One shape of evidence for any language and any tool:

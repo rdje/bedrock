@@ -30,6 +30,7 @@
 .gitignore                                                          seed        0.1.0
 AGENTS.md                                                           spine       0.1.0
 CHANGELOG.md                                                        project     0.1.0
+CLAIM_VERIFICATION.md                                               seed        1.1.4
 COMMIT.md                                                           spine       0.1.0
 Cargo.lock                                                          spine       0.1.0
 DEV_NOTES.md                                                        project     0.1.0

@@ -76,6 +76,15 @@ blob. Keep four layers, each with its own lifecycle:
 Rule of thumb: **A is rewritten · B grows by unit · C grows by record · D is queried,
 not loaded.** Nothing is appended to A. Nothing durable lives only in the chat.
 
+**Bound whole-read views, never canonical stores that grow by scope.** Size ceilings belong on
+artifacts a reader loads in full and must stay small: layer A (`MEMORY.md`) and a landing page
+(`README.md`), with both line and byte caps. Never put global byte, file-count or line-count ceilings on
+`docs/tasks/` (layer B's lifecycle *is* to grow by unit — a byte or file cap forces premature sealing or
+splitting just to land a commit) or on the project's user guide / book (completeness for its reader beats
+compactness). Bound *read fan-out* — an index lists links rather than copying bodies — rather than how
+much knowledge may exist. A line-width ceiling for diff readability is a different kind of bound and is
+fine. Sealing or archiving closed work is a voluntary tool, never a condition for a commit passing a gate.
+
 Why this maps onto task-trees: a task-tree system already gives you layer **B** —
 structured, per-unit, in-repo, with status/frontier/verification/commit logs. This
 standard adds the *other three* layers around it so the task-trees aren't doing jobs

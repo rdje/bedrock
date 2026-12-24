@@ -86,12 +86,18 @@ from what is staged, and the `KNOWLEDGE-MAP` gate refuses a map that does not ma
 | File | For |
 | --- | --- |
 | `README.md` | the landing page; kept short by the `README-STABILITY` gate (`README_POLICY.md` says what belongs there) |
+| `CLAIM_VERIFICATION.md` | the standard for what "checked" means before a number is published (re-derive, falsify, durability — three different legs) |
 | `ROADMAP.md` | the direction; each lane becomes one or more trees |
 | `LIVE_STATUS.md` | a table of areas and their state: Done, Mostly Done, In Progress, Not Started |
 | `CHANGELOG.md` | what each version changed |
 | `DEV_NOTES.md` | technical notes and dated lessons |
 | `TOOLBOX.md` | the tools-first rule, and your project's own diagnostic tools |
 | `VISIBILITY.md` | the declared posture, public or private, and what it implies |
+
+Caps belong on whole-read views (`MEMORY.md`, `README.md`), never on canonical stores that grow by scope:
+`docs/tasks/` and a project's book have no byte, file-count or line ceilings (see `MEMORY_ARCHITECTURE.md` §3
+for why — a cap there forces premature sealing or splitting). Bound index fan-out instead; sealing is a
+voluntary tool.
 
 Markdown files must not contain paths that exist only on one machine, such as a home directory;
 the `DOCPATH` gate refuses them. Tables must be well-formed: the `TABLE-ARITY-RATCHET` gate

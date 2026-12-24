@@ -29,8 +29,14 @@ promoted into bedrock's `spine` class. Bedrock itself **lives by the same rules 
 - Measured 2026-12-24 across the 16 sibling repositories beside bedrock: 2 carry `.bedrock/manifest`, 4
   carry `DOCTRINE_VERSION` without a manifest (one, `reasonbraid`, renamed the version label prefix to
   `reasonbraid-scaffold 0.6.1`), 7 run a spine-style `check_doctrines.sh` with no `DOCTRINE_VERSION` and
-  no `check_doctrines.project.sh` slot, and 2 have no spine driver. Six older repos use `CHANGES.md`, three
-  have neither `CHANGES.md` nor `CHANGELOG.md`; none has a plural `doctrines/` or `.doctrines/` directory.
+  no `check_doctrines.project.sh` slot, and 2 have no spine driver. By `git ls-files` (corrected 2026-12-24
+  after an earlier miscount listed `specforge` as lacking `CHANGES.md`; it tracks `CHANGES.md`): **7** repos
+  track `CHANGES.md` (`linkedspec`, `nexsim`, `pgen`, `pnr`, `rgx`, `rtlsyn`, `specforge`), **7** track
+  `CHANGELOG.md`, and **2** (`anvil`, `fsmgen`) have neither — exactly the two that retired and deleted theirs.
+  `LIVE_STATUS.md` is tracked in 7 repos and deleted in 0 (the other 9 never tracked it). Status *journals*
+  that WERE deleted: `LIVE_ACHIEVEMENT_STATUS.md` in `pgen` (`dac7c25f6`, 2026-07-31) and `fsmgen` (`d0c0e1830`,
+  decision `0048`, 2026-08-01) and `ROADMAP_STATUS.md` in `fsmgen` (`3084d8c7b`, decision `0049`). None has a
+  plural `doctrines/` or `.doctrines/` directory.
   `doctrine/` (un-dotted) holds containment registries in `fsmgen`, `linkedspec`, `specforge` and
   `semulith`, distinct from bedrock's data-only `.doctrine/` seam directory.
 - **Containment ceilings on canonical stores caused real harm.** The size caps on mdBooks and task trees
@@ -92,7 +98,19 @@ promoted into bedrock's `spine` class. Bedrock itself **lives by the same rules 
   signal when rb is ready for service and **provide a fresh onboarding link** at enrollment time — never
   hardcode a stale `tenant_id` link. First end-to-end trials run against fresh scratch children we create
   inside bedrock's `target/`, never against live sibling repositories unless the maintainer asks.
-- **Session instructions:** universal project rules belong in `AGENTS.md` / `COMMIT.md` (so new projects
-  inherit them from the repository); machine- or host-specific rules (RAM size of one Mac, cross-repo
-  paths under a specific mount point, REASONBRAID localhost tenant URLs) belong in harness global
-  instruction files, never in template `AGENTS.md`.
+- **Session instructions (refined by maintainer ruling 2026-12-24):** the first-prompt text itself holds
+  **no project-specific or absolute paths to doctrines, policies or rules** — it names policy `.md` files
+  by repository-relative names only, which works because bedrock **ships those reference files inside
+  every new project**: `README_POLICY.md` and `CLAIM_VERIFICATION.md` (`seed` class, project-owned;
+  `CLAIM_VERIFICATION.md` added in 1.1.4 and required by `MEMORY-ARCH`) and `MEMORY_ARCHITECTURE.md` (carries
+  the containment lifecycle boundary in §3, so no external containment file is referenced). Universal
+  project rules also belong in `AGENTS.md` / `COMMIT.md`; machine-specific facts (RAM size of one Mac,
+  REASONBRAID behavioral coordination rules) stay out of template `AGENTS.md`. Where a master prompt file
+  lives **outside** projects (so the maintainer can edit one file between sessions without touching 16
+  repositories), Kimi Code delivers it **without copy-paste** via a user-level `SessionStart` hook in
+  `~/.kimi-code/config.toml` (`matcher = "startup"`, stdout JSON `hookSpecificOutput.additionalContext` —
+  verified in official Kimi Code `hooks` docs) that reads the master file and injects its current content
+  into every new session. Because hook execution is fail-open in Kimi Code, the hook script must print a
+  visible `additionalContext` warning if the master file is missing or empty. Changing `instructions.txt`
+  or `~/.kimi-code/config.toml` is outside bedrock and done only with the maintainer's explicit go-ahead
+  (and backed up first).

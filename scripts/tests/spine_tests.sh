@@ -58,6 +58,7 @@ env_bypass_ignored                      req    BK-08
 exception_trailer_honoured              req    BK-08
 subdir_markdown_not_a_leaf              req    BK-15
 spine_docs_deleted                      req    BK-13
+claim_verification_shipped_and_required req    NT-14
 child_without_claude_md_passes          req    NT-08
 project_slot_not_executable             req    BK-14
 git_failure_refused                     req    BK-17
@@ -394,6 +395,17 @@ arm_subdir_markdown_not_a_leaf() {
 arm_spine_docs_deleted() {
   git rm -q MEMORY_ARCHITECTURE.md AGENTS.md DOCTRINE_ENFORCEMENT.md TOOLBOX.md COMMIT.md
   gate; refused_by 'MEMORY-ARCH'
+}
+arm_claim_verification_shipped_and_required() {
+  # the policy a first prompt names by repo-relative name is inside the project at bootstrap, required by
+  # MEMORY-ARCH, and seeded (never overwritten) by an upgrade for a project that lacked it
+  [ -f CLAIM_VERIFICATION.md ] || return 1
+  git rm -q CLAIM_VERIFICATION.md || return 1
+  OUT="$(bash scripts/check_memory_architecture.sh 2>&1)"; RC=$?
+  [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'CLAIM_VERIFICATION.md' || return 1
+  git -c core.hooksPath=/dev/null commit -qm 'DEMO-POLICY-0001: remove policy copy to exercise seed-on-upgrade' >/dev/null 2>&1 || return 1
+  ./scripts/update_scaffold.sh "$SRC_REPO" > "$T/.update.log" 2>&1 || return 1
+  [ -f CLAIM_VERIFICATION.md ] && grep -q 'seeded         CLAIM_VERIFICATION.md' "$T/.update.log"
 }
 arm_child_without_claude_md_passes() {
   git rm -q CLAUDE.md; gate; green

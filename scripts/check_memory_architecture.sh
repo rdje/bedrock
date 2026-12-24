@@ -52,7 +52,7 @@ spine_after_has docs/TASK_TREE.md || fail "docs/TASK_TREE.md (task-tree index) i
 [ -n "$(spine_after_ls 'docs/tasks/*.md')" ] || fail "docs/tasks/ (layer-B task-tree leaves) is missing or empty"
 
 # The spine's own documents and entry points (the maintained inventory, MAINTAINING.md).
-for f in README.md README_POLICY.md MEMORY_ARCHITECTURE.md AGENTS.md DOCTRINE_ENFORCEMENT.md TOOLBOX.md \
+for f in README.md README_POLICY.md CLAIM_VERIFICATION.md MEMORY_ARCHITECTURE.md AGENTS.md DOCTRINE_ENFORCEMENT.md TOOLBOX.md \
          COMMIT.md VISIBILITY.md DOCTRINE_VERSION LICENSE NOTICE docs/tasks/TEMPLATE.md docs/decisions/TEMPLATE.md \
          .doctrine/README.md scripts/check_doctrines.sh scripts/lib/spine.sh .githooks/pre-commit .githooks/commit-msg \
          .github/workflows/doctrines.yml; do

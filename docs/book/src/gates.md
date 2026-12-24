@@ -46,7 +46,8 @@ Each gate can also be run alone (`bash scripts/check_<name>.sh`), and several ca
 
 `MEMORY.md` exists and stays under both caps (50 lines, 7,168 bytes, set in `.doctrine/config`);
 every decision record is listed in `docs/decisions/INDEX.md`; `docs/TASK_TREE.md` and
-`docs/tasks/` exist; every spine document is present (`AGENTS.md`, `COMMIT.md`, the doctrine
+`docs/tasks/` exist; every required document is present (`AGENTS.md`, `COMMIT.md`, `README_POLICY.md`,
+`CLAIM_VERIFICATION.md`, `MEMORY_ARCHITECTURE.md`, the doctrine
 files, `LICENSE`, `NOTICE`, the hooks, the workflow, the templates); `AGENTS.md` points at
 `MEMORY_ARCHITECTURE.md` and `README.md`; and any harness adapter file present (the list is in
 `.doctrine/harness_adapters`) points at `AGENTS.md`.
