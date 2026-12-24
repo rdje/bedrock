@@ -316,6 +316,11 @@ So this repo's own layer-A/B/C memory describes the maintenance work:
 - `docs/decisions/` — the contract (four decision records) and the provenance record.
 - `docs/reviews/` — external reviews, kept so their item ids can be cited.
 - `ROADMAP.md` — kept as the **consumer** placeholder (the canonical "replace me" file).
+- `INITIAL_PROMPT.md` — the **canonical, git-versioned initial prompt** for maintainer sessions across
+  projects (`maintainer` class: stripped by `bootstrap.sh`, never shipped to children). Supersedes the
+  unversioned `instructions.txt` paste: every revision lands through `COMMIT.md` so it is recoverable and
+  pushed. It cites in-project policies by repository-relative names only. Host delivery into each
+  harness's session (global instruction files) is a host concern outside the projects.
 
 `scripts/bootstrap.sh` de-templates for a consumer: it removes every `maintainer`-class path
 (this guide, both maintainer trees, the reviews, every decision record, the user guide and its

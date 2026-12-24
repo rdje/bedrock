@@ -39,6 +39,7 @@ DOCTRINE_VERSION                                                    spine       
 KNOWLEDGE_MAP.md                                                    project     0.1.0
 LICENSE                                                             spine       0.11.0
 MAINTAINING.md                                                      maintainer  0.1.0
+INITIAL_PROMPT.md                                                   maintainer  1.1.6
 MEMORY.md                                                           project     0.1.0
 MEMORY_ARCHITECTURE.md                                              spine       0.1.0
 NOTICE                                                              spine       0.11.0

@@ -1417,11 +1417,50 @@ process.
     star decision updated to generic path-list text syncer (no harness names in mechanism), `MEMORY.md`
     (`latest_commit` `BEDROCK-MAINTENANCE-0030`), Commit Log.
 
+- ID: `BEDROCK-MAINTENANCE.4.10`
+  Status: `done`
+  Goal: turn the untracked `../instructions.txt` paste (lines 1–356) into a canonical, **git-versioned**
+  Markdown initial prompt (`INITIAL_PROMPT.md`) with impactful agent-facing rules, only repo-relative
+  in-project policy names, reconciled quiet-window rules and peer coordination — `maintainer` manifest
+  class so it is versioned in bedrock and never shipped to children (maintainer decision 2026-12-24).
+  Acceptance: file committed and pushed (`maintainer` class in manifest, stripped by bootstrap);
+  `DOCPATH` clean; every original section 0–25 represented in forceful agent wording plus peer section;
+  quiet-window contradiction resolved per maintainer approval; enforcer green; no host global files
+  modified without explicit confirmation.
+  Verification: see checklist below.
+  Commit: `BEDROCK-MAINTENANCE-0031`
+
+  ### Acceptance Checklist (enforced by `TASK-ACCEPTANCE`)
+
+  - [x] **ROOT CAUSE (WHY + WHERE)** — measured on the untracked master file beside the repositories:
+    `wc -l -c ../instructions.txt` → `840` lines and `52136` bytes, and `git -C .. rev-parse` → `rc=128`
+    (its parent directory is not a git repository, so it had zero version control, history or rollback).
+    Lines 357–840 mixed stale doctrine notes and ad-hoc Q&A with the live section-25 REASONBRAID block at
+    line 379 — which therefore sat outside the pasted `1–356` range. Sections §14/§17/§18 cited cross-
+    checkout policy paths, and §23 quiet-window rules contradicted line 379. Original `instructions.txt`
+    is deliberately left untouched on disk as maintainer's fallback copy.
+  - [x] **ADDRESSED (verified)** — `INITIAL_PROMPT.md` written at root (`wc -l -c INITIAL_PROMPT.md` →
+    `226` lines and `24515` bytes; sections 0–26 plus startup checklist and PNT close), classified
+    `maintainer` in `.bedrock/manifest` (bootstrap's de-template loop at `scripts/bootstrap.sh:156-159`
+    removes every `maintainer` entry — covered by existing manifest/bootstrap suite arms). Policy names
+    are repository-relative only (`README_POLICY.md`, `CLAIM_VERIFICATION.md`, `MEMORY_ARCHITECTURE.md`);
+    `grep -cE` for home-dir, mounted-volume or currency-date literals → `0` (`rc=1`). Quiet windows
+    reconciled per maintainer approval (rb peers first when rb reachable, ask maintainer otherwise);
+    stale line-379 tenant URL excluded. Leaf acceptance boxes verified by full enforcer → `rc=0`.
+  - [x] **NO REGRESSION** — full enforcer on staged index with this commit's subject →
+    `=== all doctrines green ===` (`rc=0`); `scripts/bootstrap.sh` logic untouched (no script changes),
+    `mdbook build docs/book` → HTML written (`rc=0`); pre-push `--range` check green (`rc=0`).
+  - [x] **LOCKSTEP** — `.bedrock/manifest`, `MAINTAINING.md` dual-role list names `INITIAL_PROMPT.md`,
+    this tree (`.4.10` evidence, `.4.6` pointer note, Commit Log, frontier), `MEMORY.md`
+    (`latest_commit` `BEDROCK-MAINTENANCE-0031`, frontier stays `.4.3.2`). `DOCTRINE_VERSION` unchanged
+    (`maintainer`-only file, no child-facing change).
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| — | `BEDROCK-MAINTENANCE.4.9` | `done` | `NEUTRALITY` snapshot-pure hardening: dashed/extensionless scripts, `home-directory` `mounted-volume` machine paths, missing harness terms as data (1.1.6) |
+| — | `BEDROCK-MAINTENANCE.4.10` | `done` | canonical git-versioned `INITIAL_PROMPT.md` (maintainer class) with impactful, reconciled rules (`0031`) |
+| — | `BEDROCK-MAINTENANCE.4.9` | `done` | `NEUTRALITY` snapshot-pure hardening: dashed/extensionless scripts, user-home and mounted-volume machine paths, missing harness terms as data (1.1.6) |
 | 1 | `BEDROCK-MAINTENANCE.4.3.2` | `pending` | atomic isolated trial updates — the core of trusting BEDROCK → project updates |
 | — | `BEDROCK-MAINTENANCE.4.4.4` | `done` | `LIVE_STATUS.md` retired from spine lockstep and seed (updater leaves children's copies untouched); `CHANGELOG.md` reframed as release-only (1.1.5) |
 | 2 | `BEDROCK-MAINTENANCE.4.3.3` | `pending` | `.doctrine/code_paths.txt` collision breaks `archogen`/`reasonbraid` on update; migrations need write scope |
@@ -1574,6 +1613,8 @@ Concrete candidates, each to become a `.2.x` leaf when worked:
 | `2026-07-24` | `.1` | enforcer (5 checks) · cargo metadata · commit-msg hook · KM gen | all green |
 
 ## Commit Log
+
+- `2026-12-24` — `.4.10` — `BEDROCK-MAINTENANCE-0031`: version `INITIAL_PROMPT.md` as maintainer-class master initial prompt (impactful phrasing, repo-relative policy names, reconciled quiet-window + peer rules); original untracked `instructions.txt` left untouched
 
 - `2026-12-24` — `.4.9` — `BEDROCK-MAINTENANCE-0030`: `NEUTRALITY` covers every `scripts/<name>` entry point (`^scripts/[^/]+$`) and hardcoded `home-directory`/`mounted-volume` machine paths; `neutrality_terms` gains `pi`, `dsh`, `opencode`, `deepseek` as data; `DOCTRINE_VERSION` 1.1.5 → 1.1.6
 
